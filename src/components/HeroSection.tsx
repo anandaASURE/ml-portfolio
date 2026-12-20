@@ -1,0 +1,495 @@
+import { useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
+  Check,
+  Copy,
+  Download,
+  Github,
+  Layers,
+  Linkedin,
+  Mail,
+  Network,
+  ScanEye,
+  Sparkles,
+} from 'lucide-react';
+import {
+  MajorSkill,
+  OUTCOME_HIGHLIGHTS,
+  PROFILE,
+  publicAsset,
+} from '../data/portfolioData';
+import { getCategoryIconBox, THEME_CLASSES } from '../theme/cardTheme';
+
+interface HeroSectionProps {
+  onExploreWork: () => void;
+  onOpenQuickProjects: () => void;
+  onSelectSkill: (skill: MajorSkill) => void;
+  onSelectIiserTvm: () => void;
+  onSelectIitDhanbad: () => void;
+}
+
+const INSTITUTE_LOGOS = {
+  iiserTvm: publicAsset('assets/aistudio/image_277155e3.png'),
+  iitDhanbad: publicAsset('assets/aistudio/image_789647e1.png'),
+};
+
+function HighlightIcon({ id }: { id: string }) {
+  switch (id) {
+    case 'spec-to-pipeline':
+      return (
+        <span
+          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 ${getCategoryIconBox('amber')}`}
+          aria-hidden="true"
+        >
+          <ScanEye className="w-4 h-4" />
+        </span>
+      );
+    case 'fair-benchmarking':
+      return (
+        <span
+          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 ${getCategoryIconBox('slate')}`}
+          aria-hidden="true"
+        >
+          <BarChart3 className="w-4 h-4" />
+        </span>
+      );
+    case 'uncertainty-refiner':
+      return (
+        <span
+          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 ${getCategoryIconBox('indigo')}`}
+          aria-hidden="true"
+        >
+          <Sparkles className="w-4 h-4" />
+        </span>
+      );
+    case 'hypergnn-survey':
+    default:
+      return (
+        <span
+          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 ${getCategoryIconBox('rose')}`}
+          aria-hidden="true"
+        >
+          <Network className="w-4 h-4" />
+        </span>
+      );
+  }
+}
+
+export function HeroSection({
+  onExploreWork,
+  onOpenQuickProjects,
+  onSelectIiserTvm,
+  onSelectIitDhanbad,
+}: HeroSectionProps) {
+  const [copied, setCopied] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${PROFILE.email}`;
+    }
+  };
+
+  return (
+    <section
+      id="top"
+      className={`${THEME_CLASSES.heroSectionBg} border-b border-white/[0.06]`}
+    >
+      <div className={`${THEME_CLASSES.container} pt-7 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-20`}>
+        {/* Main Hero Split: Dedicated Mobile Order + Balanced Desktop Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-stretch">
+          {/* Mobile-Only Compact Face Card (Immediate identity above the fold) */}
+          <div className="lg:hidden obsidian-card p-4 space-y-3.5">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="relative w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] rounded-2xl overflow-hidden border border-white/15 bg-zinc-900 shrink-0">
+                {!imgError ? (
+                  <img
+                    src={PROFILE.portraitUrl}
+                    alt="Portrait of Ananda Jana, Machine Learning and Research candidate"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="w-full h-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-zinc-900 text-white font-display text-xl font-bold">
+                    AJ
+                  </div>
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white truncate">
+                  {PROFILE.name}
+                </h2>
+                <p className="text-[13px] font-medium text-zinc-300 truncate">
+                  {PROFILE.headlineRole}
+                </p>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-mono text-zinc-500 pt-0.5">
+                  <span className="text-zinc-300 tabular-nums">CGPA {PROFILE.cgpa}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>IISER TVM</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Compact Clickable Institute Tiles on Mobile */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={onSelectIiserTvm}
+                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 text-left cursor-pointer min-h-[52px] transition-colors"
+              >
+                <span className="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                  <img
+                    src={INSTITUTE_LOGOS.iiserTvm}
+                    alt="IISER Thiruvananthapuram"
+                    className="max-h-full w-auto object-contain scale-[1.18]"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <span className="text-xs font-semibold text-white block truncate">IISER TVM</span>
+                  <span className="text-[11px] text-zinc-500 block truncate">ISRO Lunar CV</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={onSelectIitDhanbad}
+                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 text-left cursor-pointer min-h-[52px] transition-colors"
+              >
+                <span className="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                  <img
+                    src={INSTITUTE_LOGOS.iitDhanbad}
+                    alt="IIT (ISM) Dhanbad"
+                    className="w-7 h-7 object-contain"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <span className="text-xs font-semibold text-white block truncate">IIT Dhanbad</span>
+                  <span className="text-[11px] text-zinc-500 block truncate">HyperGNNs</span>
+                </div>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenQuickProjects}
+              className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-left cursor-pointer min-h-[44px] transition-colors"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Layers className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
+                <span className="text-xs font-medium text-zinc-200 truncate">
+                  Quick Projects Overview (3)
+                </span>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Left Column: High-Contrast Two-Tone Headline, Summary & Reorganized Buttons */}
+          <div className="lg:col-span-7 flex flex-col justify-center gap-6 sm:gap-7">
+            <div className="space-y-4 sm:space-y-5">
+              {/* Quiet unboxed eyebrow line (no pulsing decorative dots) */}
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-[13px] font-medium text-zinc-400">
+                <span className="text-zinc-200">BS-MS Data Science (Year 3)</span>
+                <span aria-hidden="true" className="text-zinc-600">·</span>
+                <span>IISER Thiruvananthapuram</span>
+                <span aria-hidden="true" className="text-zinc-600 hidden sm:inline">·</span>
+                <span className="font-mono text-zinc-400 tabular-nums hidden sm:inline">
+                  CGPA {PROFILE.cgpa}
+                </span>
+              </div>
+
+              {/* Bold Two-Tone Headline (matches sleek dark theme hierarchy) */}
+              <h1 className="font-display font-bold tracking-[-0.03em] text-[clamp(2.25rem,4.5vw,4.25rem)] leading-[1.06] [text-wrap:balance]">
+                <span className="text-white block">Computer vision, diffusion models</span>
+                <span className="text-zinc-500 block">&amp; hypergraph research.</span>
+              </h1>
+
+              {/* Plain, Honest Researcher Summary */}
+              <p className="text-[15px] sm:text-[17px] leading-[1.7] text-zinc-400 max-w-[60ch]">
+                {PROFILE.summary}
+              </p>
+
+              {/* Plainly Stated Target Roles */}
+              <div className="pt-1 space-y-1.5 max-w-[60ch]">
+                <p className="text-[13px] sm:text-sm text-zinc-300 leading-relaxed">
+                  <span className="text-zinc-500 font-mono text-xs mr-2">Target roles</span>
+                  {PROFILE.targetRoles.join(' · ')}
+                </p>
+                <p className="text-xs sm:text-[13px] text-zinc-500">
+                  Also open to ML Engineering and Scientific Computing.
+                </p>
+              </div>
+            </div>
+
+            {/* Reorganized Sleek Action Buttons */}
+            <div className="pt-1 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+                <button
+                  type="button"
+                  onClick={onExploreWork}
+                  className="btn-primary-pill inline-flex items-center justify-center gap-2 px-7 py-3.5 text-[15px] font-semibold min-h-[48px] whitespace-nowrap cursor-pointer"
+                >
+                  <span>View Projects</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </button>
+
+                <div className="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3">
+                  <a
+                    href={PROFILE.resumePdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-outline-pill inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-medium min-h-[48px] whitespace-nowrap"
+                  >
+                    <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Download CV</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="btn-outline-pill inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-medium min-h-[48px] whitespace-nowrap cursor-pointer sm:hidden"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Copy Email</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Desktop Minimal Icon Actions (matching reference button rhythm) */}
+                <div className="flex items-center justify-center sm:justify-start gap-2 pt-1 sm:pt-0 sm:pl-1">
+                  <a
+                    href={PROFILE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile"
+                    title="GitHub (@anandaASURE)"
+                    className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-transparent hover:border-white/15 hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors"
+                  >
+                    <Github className="w-5 h-5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile"
+                    title="LinkedIn"
+                    className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-transparent hover:border-white/15 hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors"
+                  >
+                    <Linkedin className="w-5 h-5" aria-hidden="true" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    title={copied ? 'Email copied!' : `Copy ${PROFILE.email}`}
+                    className="hidden sm:inline-flex items-center justify-center w-11 h-11 rounded-full border border-transparent hover:border-white/15 hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                  >
+                    {copied ? (
+                      <Check className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+                    ) : (
+                      <Mail className="w-5 h-5" aria-hidden="true" />
+                    )}
+                  </button>
+                  <span className="hidden xl:inline text-xs font-mono text-zinc-500 pl-1">
+                    {copied ? 'Copied email' : PROFILE.email}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop Right Column: Sleek Face Card (Preserved with Dark Obsidian Aesthetic) */}
+          <div className="hidden lg:flex lg:col-span-5">
+            <div className="obsidian-card w-full p-6 xl:p-7 flex flex-col justify-between gap-5">
+              {/* Top Meta Strip */}
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
+                <span className="text-xs font-medium text-zinc-400">
+                  Research Profile
+                </span>
+                <span className="font-mono text-xs font-medium text-zinc-200 tabular-nums">
+                  CGPA {PROFILE.cgpa}
+                </span>
+              </div>
+
+              {/* Circular Portrait & Identity */}
+              <div className="flex flex-col items-center text-center py-1">
+                <div className="relative p-1.5 rounded-full border border-white/15 bg-gradient-to-b from-white/10 to-transparent">
+                  <div className="w-36 h-36 xl:w-40 xl:h-40 rounded-full overflow-hidden bg-zinc-900">
+                    {!imgError ? (
+                      <img
+                        src={PROFILE.portraitUrl}
+                        alt="Portrait of Ananda Jana, Machine Learning and Research candidate"
+                        referrerPolicy="no-referrer"
+                        onError={() => setImgError(true)}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-zinc-900 text-white">
+                        <span className="font-display text-3xl font-bold">AJ</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-white">
+                  {PROFILE.name}
+                </h2>
+                <p className="text-sm font-medium text-zinc-300 mt-1">
+                  {PROFILE.headlineRole}
+                </p>
+                <p className="text-xs font-mono text-zinc-500 mt-1">
+                  BS-MS I2 Data Science · {PROFILE.period}
+                </p>
+              </div>
+
+              {/* Clickable Research Affiliations */}
+              <div className="pt-4 border-t border-white/[0.07] space-y-3">
+                <div className="flex items-center justify-between text-xs text-zinc-500">
+                  <span>Research Affiliations</span>
+                  <span className="font-mono">Click to inspect</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={onSelectIiserTvm}
+                    className="group p-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/20 text-left flex flex-col justify-between gap-2.5 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-mono text-[11px] text-amber-300/90">
+                        ISRO Project
+                      </span>
+                      <ArrowUpRight
+                        className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="h-12 w-full rounded-lg bg-white flex items-center justify-center overflow-hidden px-2 py-1">
+                      <img
+                        src={INSTITUTE_LOGOS.iiserTvm}
+                        alt="IISER Thiruvananthapuram institute logo"
+                        className="max-h-full w-auto object-contain scale-[1.2]"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-xs font-semibold text-white block leading-tight">
+                        IISER TVM
+                      </span>
+                      <span className="text-[11px] text-zinc-500 block truncate mt-0.5">
+                        MoonKnightCV
+                      </span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onSelectIitDhanbad}
+                    className="group p-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/20 text-left flex flex-col justify-between gap-2.5 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-mono text-[11px] text-indigo-300/90">
+                        Graph Survey
+                      </span>
+                      <ArrowUpRight
+                        className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="h-12 w-full rounded-lg bg-white flex items-center justify-center overflow-hidden p-1">
+                      <img
+                        src={INSTITUTE_LOGOS.iitDhanbad}
+                        alt="IIT (ISM) Dhanbad institute logo"
+                        className="h-10 w-10 object-contain"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-xs font-semibold text-white block leading-tight">
+                        IIT (ISM) Dhanbad
+                      </span>
+                      <span className="text-[11px] text-zinc-500 block truncate mt-0.5">
+                        HyperGNN Analysis
+                      </span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Clean Quick Projects Overview Trigger */}
+              <button
+                type="button"
+                onClick={onOpenQuickProjects}
+                className="group w-full px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] hover:border-white/25 flex items-center justify-between gap-3 cursor-pointer transition-colors min-h-[50px]"
+              >
+                <div className="flex items-center gap-3 min-w-0 text-left">
+                  <span className="w-8 h-8 rounded-lg bg-white/10 text-white flex items-center justify-center shrink-0">
+                    <Layers className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="text-sm font-semibold text-white block leading-tight">
+                      Quick Projects Overview (3)
+                    </span>
+                    <span className="text-[11px] text-zinc-400 block truncate mt-0.5">
+                      Inspect specs without scrolling
+                    </span>
+                  </div>
+                </div>
+                <ArrowUpRight
+                  className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Full-Width Key Highlights Strip (Horizontal Snap-Scroll on Mobile, 4-Col Grid on Desktop) */}
+        <div className="mt-10 sm:mt-14 pt-8 border-t border-white/[0.06]">
+          <div className="flex items-center justify-between mb-4 sm:hidden text-xs text-zinc-500">
+            <span className="font-medium text-zinc-300">Research Highlights</span>
+            <span className="font-mono">Swipe →</span>
+          </div>
+
+          <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3.5 pb-1 -mx-5 px-5 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+            {OUTCOME_HIGHLIGHTS.map((item) => (
+              <div
+                key={item.id}
+                className="obsidian-card obsidian-card-interactive w-[78vw] max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none p-5 flex flex-col justify-between gap-3"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <HighlightIcon id={item.id} />
+                    <span className="text-[11px] font-mono text-zinc-500 text-right leading-tight">
+                      {item.context.split(' · ')[0]}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-[15.5px] font-semibold text-white leading-snug">
+                    {item.outcomeTitle}
+                  </h3>
+                </div>
+                <p className="text-[13px] text-zinc-400 leading-relaxed">
+                  {item.workflowSummary}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

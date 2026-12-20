@@ -208,8 +208,8 @@ export function HeroSection({
 
               {/* Bold Two-Tone Headline (matches sleek dark theme hierarchy) */}
               <h1 className="font-display font-bold tracking-[-0.03em] text-[clamp(2.25rem,4.5vw,4.25rem)] leading-[1.06] [text-wrap:balance]">
-                <span className="text-white block">Computer vision, diffusion models</span>
-                <span className="text-zinc-500 block">&amp; hypergraph research.</span>
+                <span className="text-white block">Generative models, computer vision</span>
+                <span className="text-zinc-500 block">&amp; graph learning, built to be reproducible.</span>
               </h1>
 
               {/* Plain, Honest Researcher Summary */}

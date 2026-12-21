@@ -3,17 +3,16 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Database,
   FileCode2,
   Github,
   Grid2x2,
-  Info,
   Layers,
   ScanSearch,
-  Database,
 } from 'lucide-react';
 import { ResearchProject } from '../data/portfolioData';
 import { THEME_CLASSES } from '../theme/cardTheme';
-import { BrutalistProjectIllustration } from './BrutalistIllustrations';
+import { BentoWireframeArt } from './BentoWireframeArt';
 
 interface MoonKnightCaseStudyProps {
   project: ResearchProject;
@@ -23,43 +22,88 @@ interface MoonKnightCaseStudyProps {
   onSelectProject: (project: ResearchProject) => void;
 }
 
-const VERIFIED_SPECS = [
-  { value: '256 × 256', label: 'Patch Size (px)' },
-  { value: '128 px', label: 'Sliding Stride' },
-  { value: '50%', label: 'Spatial Overlap' },
-  { value: 'PDS XML → HDF5', label: 'Input / Output' },
-] as const;
-
 const PIPELINE_STEPS = [
   {
     num: '01',
     title: 'PDS Input',
-    desc: 'Raw NASA lunar orbital image strips paired with PDS3/PDS4 XML headers.',
+    desc: 'Raw lunar orbital image strips paired with PDS3/PDS4 XML headers.',
     icon: Layers,
+    art: 'corner-arc' as const,
   },
   {
     num: '02',
     title: 'Overlapping Tiling',
-    desc: 'Extracts 256×256 patches with a 128-px stride (50% overlap) to keep edge features intact.',
+    desc: 'Extracts 256×256 patches with a 128-px stride (50% overlap) to preserve edge features.',
     icon: Grid2x2,
+    art: 'grid-mesh' as const,
   },
   {
     num: '03',
     title: 'Shadow Masks',
-    desc: 'Applies Otsu thresholding plus morphological opening/closing to isolate shadows and clean noise.',
+    desc: 'Runs Otsu thresholding plus morphological opening/closing to isolate lunar shadows.',
     icon: ScanSearch,
+    art: 'corner-arc' as const,
   },
   {
     num: '04',
     title: 'Metadata Sync',
     desc: 'Parses PDS XML and calculates per-tile pixel offsets, bounds, and shadow stats.',
     icon: FileCode2,
+    art: 'grid-mesh' as const,
   },
   {
     num: '05',
     title: 'HDF5 Output',
-    desc: 'Packages paired tiles, shadow masks, and metadata for downstream ML workflows.',
+    desc: 'Packages paired tiles, binary masks, and provenance metadata ready for ML.',
     icon: Database,
+    art: 'corner-arc' as const,
+  },
+] as const;
+
+const BUILD_STAGES = [
+  {
+    step: 'Stage 01 · Ingestion',
+    title: 'Reading Raw Planetary Strips with GDAL',
+    what: 'NASA Planetary Data System (PDS) lunar observations arrive as massive, high-bit-depth raster strips paired with XML descriptor files—far too large to load straight into a vision model.',
+    how: [
+      'Uses GDAL to read scientific raster arrays while preserving spatial references and original intensity precision.',
+      'Pairs each raster strip with its accompanying PDS3/PDS4 XML label before any slicing begins.',
+      'Keeps ingestion decoupled from segmentation and export so new orbital products can be added cleanly.',
+    ],
+    art: 'corner-arc' as const,
+  },
+  {
+    step: 'Stage 02 · Patch Extraction',
+    title: 'Sliding-Window Overlapping Tiling (256×256, Stride 128)',
+    what: 'Standard non-overlapping grids split crater rims, boulders, and deep shadows right across patch borders—giving downstream models incomplete shapes.',
+    how: [
+      'Slides a 256×256 window across each strip at a 128-pixel stride (50% horizontal and vertical overlap).',
+      'Ensures features lying on the boundary of one tile appear closer to the center of a neighboring tile.',
+      'Records exact pixel offsets (x, y) and local bounding boxes so every patch maps back to its original position.',
+    ],
+    art: 'grid-mesh' as const,
+  },
+  {
+    step: 'Stage 03 · Mask Generation',
+    title: 'Automated Shadow Masks (Otsu + Morphology)',
+    what: 'Manually outlining shadow regions across thousands of lunar patches is impractical. Lunar surfaces have sharp sunlit-versus-dark contrast, making automatic binarization a practical first pass.',
+    how: [
+      'Applies Otsu thresholding (via OpenCV / scikit-image) to compute an adaptive split between bright regolith and shadow pixels.',
+      'Applies morphological opening to suppress isolated bright speckle noise and closing to fill tiny pinholes inside real shadow blobs.',
+      'Outputs binary shadow masks as automated supervision (explicitly not benchmarked against manually annotated ground truth).',
+    ],
+    art: 'corner-arc' as const,
+  },
+  {
+    step: 'Stage 04 · Provenance & Export',
+    title: 'PDS3/PDS4 XML Propagation into Structured HDF5',
+    what: 'A vision patch loses scientific value once its coordinates and acquisition metadata are discarded. Downstream remote-sensing research needs traceable data.',
+    how: [
+      'Parses PDS3/PDS4 XML headers to extract core strip-level metadata and spatial parameters.',
+      'Propagates updated per-tile offsets, bounding information, and shadow-area summary statistics alongside each patch.',
+      'Organizes paired images, binary masks, and aligned metadata tables inside structured HDF5 files for reproducible Python / ML loading.',
+    ],
+    art: 'grid-mesh' as const,
   },
 ] as const;
 
@@ -103,17 +147,17 @@ const ENGINEERING_DECISIONS = [
   {
     verb: 'Designed',
     title: 'Why 50% overlapping tiles instead of a fixed grid?',
-    body: 'A non-overlapping grid cuts crater rims and shadow edges in half at patch borders. Overlapping by 128 pixels increases tile count, but keeps boundary features intact for downstream detection or segmentation.',
+    body: 'A fixed non-overlapping grid slices crater rims and shadow edges in half at patch borders. Overlapping by 128 pixels increases patch count, but keeps boundary features intact for downstream detection or segmentation.',
   },
   {
     verb: 'Automated',
     title: 'Why Otsu thresholding with morphological cleanup?',
-    body: 'Hand-labeling thousands of lunar patches is impractical. Lunar imagery has stark sunlit-versus-shadow contrast, so Otsu selects a threshold automatically, and opening/closing removes small sensor speckle.',
+    body: 'Hand-labeling thousands of lunar patches is impractical. Lunar imagery has strong sunlit-versus-shadow contrast, so Otsu finds a threshold automatically while opening/closing cleans small sensor speckle.',
   },
   {
     verb: 'Preserved',
     title: 'Why propagate XML metadata to every tile?',
-    body: 'Slicing an orbital image without updating its coordinates breaks scientific traceability. Propagating offsets and bounds keeps every patch connected to its source PDS product.',
+    body: 'Slicing an orbital strip without updating its coordinates breaks scientific traceability. Propagating offsets and bounds keeps every patch linked back to its source PDS product.',
   },
 ] as const;
 
@@ -166,8 +210,8 @@ export function MoonKnightCaseStudy({
         </div>
       </div>
 
-      {/* Main Concise Content */}
-      <div className={`${THEME_CLASSES.container} pt-9 sm:pt-12 space-y-10 sm:space-y-12`}>
+      {/* Main Content */}
+      <div className={`${THEME_CLASSES.container} pt-9 sm:pt-12 space-y-11 sm:space-y-14`}>
         {/* Hero Header */}
         <header className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
@@ -192,7 +236,7 @@ export function MoonKnightCaseStudy({
                 Raw NASA lunar orbital images are massive strips wrapped in complex XML headers—too
                 large to feed straight into computer-vision models. I engineered a modular preprocessing
                 pipeline that slices them into overlapping tiles, builds automated shadow masks, preserves
-                each tile’s spatial metadata, and exports structured data ready for downstream ML.
+                each tile’s spatial metadata, and packages structured data ready for downstream ML.
               </p>
             </div>
 
@@ -207,29 +251,12 @@ export function MoonKnightCaseStudy({
             )}
           </div>
 
-          {/* Verified Spec Strip (only real specs, zero fabricated metrics) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-            {VERIFIED_SPECS.map((spec) => (
-              <div
-                key={spec.label}
-                className="rounded-xl bg-[#111114] border border-white/[0.09] px-4 py-3.5"
-              >
-                <span className="font-mono text-[15px] sm:text-base font-semibold text-white block tabular-nums">
-                  {spec.value}
-                </span>
-                <span className="text-[11px] text-zinc-400 block mt-0.5">
-                  {spec.label}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {/* Tech Stack */}
+          {/* Tech Stack Chips */}
           <div className="flex flex-wrap items-center gap-2">
             {project.techStack.map((tech) => (
               <span
                 key={tech}
-                className="font-mono text-xs font-medium px-3 py-1.5 rounded-md bg-[#111114] border border-white/[0.1] text-zinc-300"
+                className="font-mono text-xs font-medium px-3 py-1.5 rounded-md bg-[#1a1a1d] border border-white/[0.1] text-zinc-300"
               >
                 {tech}
               </span>
@@ -237,56 +264,150 @@ export function MoonKnightCaseStudy({
           </div>
         </header>
 
-        {/* Visual 5-Step Pipeline Workflow */}
-        <section className="space-y-4 border-t border-white/[0.07] pt-9">
+        {/* Reference-Inspired Monochrome Bento Overview Grid */}
+        <section aria-label="Pipeline snapshot" className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          {/* Tall Left Feature Card */}
+          <div className="bento-wire-card md:col-span-4 p-6 flex flex-col justify-between min-h-[290px] md:min-h-[340px]">
+            <BentoWireframeArt variant="tall-frame" />
+            <div className="relative z-10 space-y-2.5 max-w-[26ch]">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400 block">
+                Core Problem Solved
+              </span>
+              <h2 className="font-display text-2xl sm:text-[26px] font-bold text-white leading-[1.16] tracking-tight">
+                Raw Orbital Strips to ML-Ready Patches
+              </h2>
+              <p className="text-xs sm:text-[13.5px] text-zinc-400 leading-relaxed pt-1">
+                Automates tiling, shadow masking, and XML spatial tracking without manual cropping or broken coordinates.
+              </p>
+            </div>
+          </div>
+
+          {/* Right Nested Grid (2 Top + 1 Wide Bottom) */}
+          <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Top-Left Metric Card (256x256) */}
+            <div className="bento-wire-card p-6 flex flex-col justify-end min-h-[168px]">
+              <BentoWireframeArt variant="pill-bars" />
+              <div className="relative z-10 space-y-1 pt-12">
+                <span className="font-display text-4xl font-bold text-white tracking-tight tabular-nums block">
+                  256×256
+                </span>
+                <p className="text-xs sm:text-[13px] text-zinc-400">
+                  Patch size with <span className="text-zinc-200 font-mono">128 px</span> sliding stride.
+                </p>
+              </div>
+            </div>
+
+            {/* Top-Right Dial Card (50% Overlap) */}
+            <div className="bento-wire-card p-6 flex flex-col justify-end min-h-[168px]">
+              <BentoWireframeArt variant="dial-ticks" />
+              <div className="relative z-10 space-y-1 pt-14">
+                <span className="font-display text-2xl font-bold text-white tracking-tight block">
+                  50% Overlap
+                </span>
+                <p className="text-xs sm:text-[13px] text-zinc-400">
+                  Keeps crater rims and shadow boundaries intact across tile edges.
+                </p>
+              </div>
+            </div>
+
+            {/* Wide Bottom Card (XML -> HDF5) */}
+            <div className="bento-wire-card sm:col-span-2 p-6 min-h-[156px] flex flex-col justify-between">
+              <BentoWireframeArt variant="stacked-sheets" />
+              <div className="relative z-10 max-w-md space-y-1.5">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
+                  Parse, Propagate, Package
+                </h3>
+                <p className="text-xs sm:text-[13.5px] text-zinc-300/90 leading-relaxed">
+                  Reads PDS3/PDS4 XML headers, recalculates per-tile pixel offsets and shadow stats, and writes paired images, masks, and metadata into structured HDF5.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Visual 5-Step Pipeline Flow */}
+        <section className="space-y-4 border-t border-white/[0.07] pt-10">
           <div className="space-y-1">
+            <span className="font-mono text-xs text-zinc-400 uppercase tracking-wider block">
+              01 · Workflow at a Glance
+            </span>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
               How the Pipeline Works
             </h2>
-            <p className="text-sm text-zinc-400">
-              End-to-end flow from raw planetary orbital product to structured ML-ready dataset.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
             {PIPELINE_STEPS.map((step) => {
               const Icon = step.icon;
               return (
                 <div
                   key={step.num}
-                  className="rounded-xl bg-[#111114] border border-white/[0.09] p-4 flex flex-col gap-2.5"
+                  className="bento-wire-card p-4 flex flex-col gap-2.5 min-h-[152px]"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <BentoWireframeArt variant={step.art} />
+                  <div className="relative z-10 flex items-center justify-between gap-2">
                     <span className="font-mono text-xs text-amber-300 font-semibold">
                       {step.num}
                     </span>
-                    <Icon className="w-4 h-4 text-zinc-400 shrink-0" aria-hidden="true" />
+                    <Icon className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
                   </div>
-                  <h3 className="font-display text-[15px] font-semibold text-white leading-snug">
+                  <h3 className="relative z-10 font-display text-[15px] font-semibold text-white leading-snug">
                     {step.title}
                   </h3>
-                  <p className="text-xs text-zinc-400 leading-relaxed">{step.desc}</p>
+                  <p className="relative z-10 text-xs text-zinc-400 leading-relaxed">
+                    {step.desc}
+                  </p>
                 </div>
               );
             })}
           </div>
         </section>
 
-        {/* Existing Schematic — Clearly Marked as Illustrative */}
-        <section className="rounded-xl overflow-hidden border border-white/[0.1] bg-[#161410] p-4 sm:p-6 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-            <span className="text-zinc-300">Illustrative Pipeline Schematic</span>
-            <span className="text-amber-300/90">Not an actual NASA / ISRO dataset sample</span>
-          </div>
-          <div className="rounded-lg overflow-hidden bg-[#F3EFE6] ring-1 ring-white/10">
-            <BrutalistProjectIllustration projectId={project.id} />
-          </div>
-          <p className="text-xs text-zinc-400 leading-relaxed flex items-start gap-2 pt-0.5">
-            <Info className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>
-              The diagram above is a schematic representation of the workflow, not a real orbital strip or validated pipeline output. See the linked GitHub repository for implementation code.
+        {/* How It Is Built — Stage-by-Stage Engineering Explanation (Recruiter-Focused) */}
+        <section className="space-y-5 border-t border-white/[0.07] pt-10">
+          <div className="space-y-1.5 max-w-3xl">
+            <span className="font-mono text-xs text-blue-400 uppercase tracking-wider block">
+              02 · Implementation Deep Dive
             </span>
-          </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              How I Built the Pipeline
+            </h2>
+            <p className="text-sm sm:text-[15px] text-zinc-400 leading-relaxed">
+              A clear breakdown of the four engineering stages turning raw scientific planetary imagery into structured computer-vision training data.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {BUILD_STAGES.map((stage) => (
+              <div key={stage.step} className="bento-wire-card p-5 sm:p-6 space-y-3.5">
+                <BentoWireframeArt variant={stage.art} />
+                <div className="relative z-10 space-y-1">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400 block">
+                    {stage.step}
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-white leading-snug">
+                    {stage.title}
+                  </h3>
+                </div>
+
+                <p className="relative z-10 text-[13.5px] text-zinc-300 leading-relaxed">
+                  {stage.what}
+                </p>
+
+                <ul className="relative z-10 space-y-2 text-xs sm:text-[13.5px] text-zinc-400 leading-relaxed pt-1 border-t border-white/[0.07]">
+                  {stage.how.map((point) => (
+                    <li key={point} className="flex items-start gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 w-1.5 h-1.5 rounded-full bg-zinc-300 shrink-0"
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Interactive Technical Specification Sheets */}
@@ -298,7 +419,7 @@ export function MoonKnightCaseStudy({
             <span className="text-xs font-mono text-zinc-500">Select topic</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             {SPEC_SHEETS.map((sheet) => {
               const active = sheet.id === activeSheetId;
               return (
@@ -306,14 +427,12 @@ export function MoonKnightCaseStudy({
                   key={sheet.id}
                   type="button"
                   onClick={() => setActiveSheetId(sheet.id)}
-                  className={`p-4 rounded-xl text-left flex flex-col justify-between gap-2 cursor-pointer transition-all border ${
-                    active
-                      ? 'bg-[#161a26] text-white border-blue-400/55 shadow-[0_8px_22px_-12px_rgba(37,99,235,0.65)]'
-                      : 'bg-[#111114] text-zinc-300 border-white/[0.09] hover:border-white/25 hover:bg-[#16161B]'
+                  className={`bento-wire-card p-4 sm:p-5 text-left flex flex-col justify-between gap-2 cursor-pointer ${
+                    active ? '!border-blue-400/60 !bg-[#1c2130]' : ''
                   }`}
                 >
-                  <div>
-                    <span className="font-display text-sm sm:text-[15px] font-semibold block leading-tight">
+                  <div className="relative z-10">
+                    <span className="font-display text-sm sm:text-[15px] font-semibold text-white block leading-tight">
                       {sheet.label}
                     </span>
                     <span
@@ -325,7 +444,7 @@ export function MoonKnightCaseStudy({
                     </span>
                   </div>
                   <div
-                    className={`pt-2 border-t text-[11px] font-mono font-medium tabular-nums ${
+                    className={`relative z-10 pt-2 border-t text-[11px] font-mono font-medium tabular-nums ${
                       active ? 'border-white/15 text-blue-200' : 'border-white/[0.07] text-zinc-400'
                     }`}
                   >
@@ -336,11 +455,12 @@ export function MoonKnightCaseStudy({
             })}
           </div>
 
-          <div className="rounded-xl bg-[#111114] border border-white/[0.09] p-5 sm:p-6 space-y-3">
-            <h3 className="font-display text-base sm:text-lg font-semibold text-white">
+          <div className="bento-wire-card p-5 sm:p-6 space-y-3">
+            <BentoWireframeArt variant="corner-arc" />
+            <h3 className="relative z-10 font-display text-base sm:text-lg font-semibold text-white">
               {activeSheet.label}
             </h3>
-            <ul className="space-y-2.5 text-sm sm:text-[15px] leading-relaxed text-zinc-300">
+            <ul className="relative z-10 space-y-2.5 text-sm sm:text-[15px] leading-relaxed text-zinc-300">
               {activeSheet.points.map((pt) => (
                 <li key={pt} className="flex items-start gap-2.5">
                   <span
@@ -361,29 +481,27 @@ export function MoonKnightCaseStudy({
           </h2>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {ENGINEERING_DECISIONS.map((d) => (
-              <div
-                key={d.title}
-                className="rounded-xl bg-[#111114] border border-white/[0.09] p-5 space-y-2"
-              >
-                <span className="font-mono text-[11px] uppercase tracking-wider text-blue-300 block">
+            {ENGINEERING_DECISIONS.map((d, idx) => (
+              <div key={d.title} className="bento-wire-card p-5 space-y-2 min-h-[168px]">
+                <BentoWireframeArt variant={idx === 1 ? 'grid-mesh' : 'corner-arc'} />
+                <span className="relative z-10 font-mono text-[11px] uppercase tracking-wider text-zinc-300 block">
                   {d.verb}
                 </span>
-                <h3 className="font-display text-[15.5px] font-semibold text-white leading-snug">
+                <h3 className="relative z-10 font-display text-[15.5px] font-semibold text-white leading-snug">
                   {d.title}
                 </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">{d.body}</p>
+                <p className="relative z-10 text-sm text-zinc-400 leading-relaxed">{d.body}</p>
               </div>
             ))}
           </div>
         </section>
 
         {/* Scope & Honesty Note */}
-        <section className="rounded-xl border border-white/[0.08] bg-white/[0.025] px-5 py-4 space-y-1.5 max-w-4xl">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400 block">
+        <section className="bento-wire-card px-5 py-4 space-y-1.5 max-w-4xl">
+          <span className="relative z-10 font-mono text-[11px] uppercase tracking-wider text-zinc-400 block">
             Scope &amp; Verification Note
           </span>
-          <p className="text-xs sm:text-[13.5px] text-zinc-300 leading-relaxed">
+          <p className="relative z-10 text-xs sm:text-[13.5px] text-zinc-300 leading-relaxed">
             My contribution is the modular <strong className="text-white">preprocessing and scientific data-engineering pipeline</strong>—transforming raw PDS products into tiled, mask-paired datasets ready for downstream computer-vision research. No crater-detection or landing-site model was trained or evaluated inside this project, and no quantitative accuracy, IoU, Dice, throughput, or manual-label validation metrics are claimed.
           </p>
         </section>
@@ -396,9 +514,9 @@ export function MoonKnightCaseStudy({
           <button
             type="button"
             onClick={() => onSelectProject(prevProject)}
-            className="group p-5 rounded-xl bg-[#111114] border border-white/[0.09] hover:border-white/25 text-left flex items-center justify-between gap-4 cursor-pointer transition-colors"
+            className="bento-wire-card group p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
           >
-            <div className="min-w-0">
+            <div className="relative z-10 min-w-0">
               <span className="text-[11px] font-mono text-zinc-500 flex items-center gap-1.5">
                 <ArrowLeft className="w-3 h-3" aria-hidden="true" />
                 <span>Previous Project</span>
@@ -412,9 +530,9 @@ export function MoonKnightCaseStudy({
           <button
             type="button"
             onClick={() => onSelectProject(nextProject)}
-            className="group p-5 rounded-xl bg-[#111114] border border-white/[0.09] hover:border-white/25 text-right flex items-center justify-end gap-4 cursor-pointer transition-colors"
+            className="bento-wire-card group p-5 text-right flex items-center justify-end gap-4 cursor-pointer"
           >
-            <div className="min-w-0">
+            <div className="relative z-10 min-w-0">
               <span className="text-[11px] font-mono text-zinc-500 flex items-center justify-end gap-1.5">
                 <span>Next Project</span>
                 <ArrowRight className="w-3 h-3" aria-hidden="true" />

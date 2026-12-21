@@ -260,6 +260,29 @@
   transform: translateY(0px);
 }
 
+/* Matte charcoal bento wireframe cards (used exclusively inside opened project detail views) */
+.bento-wire-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #212124 0%, #19191c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 18px 40px -28px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bento-wire-card:hover {
+  border-color: rgba(255, 255, 255, 0.17);
+  box-shadow:
+    0 22px 46px -26px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+
 /* Smooth hide scrollbar for mobile snap strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

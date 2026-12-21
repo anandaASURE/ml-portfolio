@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Award, FileText, Github } from 'lucide-react';
 import { RESEARCH_PROJECTS, ResearchProject } from '../data/portfolioData';
-import { getCategoryAccentText, getProjectPreviewBg, THEME_CLASSES } from '../theme/cardTheme';
-import { BrutalistProjectIllustration } from './BrutalistIllustrations';
+import { getCategoryAccentText, THEME_CLASSES } from '../theme/cardTheme';
 import { TrafficForecastingCaseStudy } from './TrafficForecastingCaseStudy';
 import { MoonKnightCaseStudy } from './MoonKnightCaseStudy';
 
@@ -41,7 +40,6 @@ export function ProjectDetailPage({
   const activeSheet =
     project.sheets.find((sheet) => sheet.id === activeSheetId) || project.sheets[0];
   const accentText = getCategoryAccentText(project.category);
-  const previewBg = getProjectPreviewBg(project.category);
 
   const currentIndex = RESEARCH_PROJECTS.findIndex((p) => p.id === project.id);
   const prevProject =
@@ -95,18 +93,44 @@ export function ProjectDetailPage({
             </div>
           </div>
 
-          {project.githubUrl && (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary-pill inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold min-h-[38px] whitespace-nowrap shrink-0"
-            >
-              <Github className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Source Code</span>
-              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            </a>
-          )}
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {project.paperOrReportUrl && (
+              <a
+                href={project.paperOrReportUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary-pill inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold min-h-[38px] whitespace-nowrap shrink-0"
+              >
+                <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Survey Report</span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            )}
+            {project.certificateUrl && (
+              <a
+                href={project.certificateUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline-pill inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold min-h-[38px] whitespace-nowrap shrink-0"
+              >
+                <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Internship Certificate</span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            )}
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary-pill inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold min-h-[38px] whitespace-nowrap shrink-0"
+              >
+                <Github className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Source Code</span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
@@ -162,29 +186,6 @@ export function ProjectDetailPage({
             ))}
           </div>
         </header>
-
-        {/* Framed Architectural Schematic Illustration */}
-        <section className={`rounded-xl overflow-hidden border border-white/[0.1] ${previewBg} p-4 sm:p-7`}>
-          <div className="flex items-center justify-between gap-3 text-xs font-mono text-zinc-400 mb-3.5">
-            <span>Architectural / Pipeline Schematic</span>
-            <span className={accentText}>{project.categoryLabel}</span>
-          </div>
-          <div className="rounded-lg overflow-hidden bg-[#F3EFE6] shadow-2xl ring-1 ring-white/10">
-            <BrutalistProjectIllustration projectId={project.id} />
-          </div>
-        </section>
-
-        {/* TODO Asset Notice */}
-        {project.technicalDetail.todoAssetNotice && (
-          <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-5 py-4 space-y-1 text-xs sm:text-[13px]">
-            <span className="font-mono font-semibold text-amber-300 block">
-              Asset placeholder note
-            </span>
-            <p className="text-zinc-300 leading-relaxed">
-              {project.technicalDetail.todoAssetNotice}
-            </p>
-          </div>
-        )}
 
         {/* Interactive Technical Specification Sheets */}
         <section className="space-y-4">
@@ -391,18 +392,44 @@ export function ProjectDetailPage({
             <span>Back to All Projects</span>
           </button>
 
-          {project.githubUrl && (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary-pill inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold min-h-[44px]"
-            >
-              <Github className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Open on GitHub</span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </a>
-          )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {project.paperOrReportUrl && (
+              <a
+                href={project.paperOrReportUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary-pill inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold min-h-[44px]"
+              >
+                <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Survey Report</span>
+                <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </a>
+            )}
+            {project.certificateUrl && (
+              <a
+                href={project.certificateUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline-pill inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold min-h-[44px]"
+              >
+                <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Internship Certificate</span>
+                <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </a>
+            )}
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary-pill inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold min-h-[44px]"
+              >
+                <Github className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Open on GitHub</span>
+                <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </article>

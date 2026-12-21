@@ -68,6 +68,7 @@ export interface ResearchProject {
   sheets: ArtifactSheet[];
   githubUrl?: string;
   paperOrReportUrl?: string;
+  certificateUrl?: string;
   thumbnailUrl?: string;
   thumbnailAlt?: string;
 }
@@ -726,7 +727,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
       reproducibilityNotes: [
         'Analysis is grounded in published architectural specifications.',
         'PyTorch code implements incidence matrix representations and hyperedge propagation.',
-        'Community detection repository available at github.com/anandaASURE/Karate-Club-Community-Detection.',
+        'Full survey report and signed IIT (ISM) Dhanbad internship certificate are attached as PDFs.',
       ],
       todoAssetNotice:
         'TODO: Replace schematic illustrations with formal HyperGNN architectural taxonomy chart, message-passing diagrams, and modularity spectral split plots.',
@@ -800,13 +801,14 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
         highlights: [
           'Calculates modularity matrix B = A - (d·dᵀ) / (2m) from graph adjacency and degree vectors',
           'Uses leading eigenvector sign partitioning for recursive community identification',
-          'Validated on classic Zachary’s Karate Club benchmark (anandaASURE/Karate-Club-Community-Detection)',
+          'Validated on classic Zachary’s Karate Club benchmark',
         ],
-        metricLabel: 'Repository',
+        metricLabel: 'Benchmark',
         metricValue: 'Karate Club Bipartition',
       },
     ],
-    githubUrl: 'https://github.com/anandaASURE/Karate-Club-Community-Detection',
+    paperOrReportUrl: publicAsset('assets/aistudio/Internship_hypergraph_survey_report__1__3d90bc41.pdf'),
+    certificateUrl: publicAsset('assets/aistudio/Ananda_Jana_intern_certificate_annotated_4af4136e.pdf'),
     thumbnailUrl: publicAsset('assets/aistudio/image_ba19d8c4.png'),
     thumbnailAlt: 'HyperGraph Deep Learning literature survey and graph visualization thumbnail',
   },

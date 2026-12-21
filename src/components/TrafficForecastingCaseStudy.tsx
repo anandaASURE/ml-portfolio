@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ResearchProject } from '../data/portfolioData';
 import { THEME_CLASSES } from '../theme/cardTheme';
+import { BentoWireframeArt } from './BentoWireframeArt';
 
 interface TrafficForecastingCaseStudyProps {
   project: ResearchProject;
@@ -358,15 +359,16 @@ export function TrafficForecastingCaseStudy({
 
           {/* Compact Experimental Overview Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
-            {OVERVIEW_SPECS.map((spec) => (
+            {OVERVIEW_SPECS.map((spec, idx) => (
               <div
                 key={spec.label}
-                className="rounded-xl bg-[#111114] border border-white/[0.09] px-3.5 py-3.5"
+                className="bento-wire-card px-3.5 py-3.5"
               >
-                <span className="font-mono text-[15px] sm:text-base font-semibold text-white block tabular-nums">
+                <BentoWireframeArt variant={idx % 2 === 0 ? 'corner-arc' : 'grid-mesh'} className="opacity-65" />
+                <span className="relative z-10 font-mono text-[15px] sm:text-base font-semibold text-white block tabular-nums">
                   {spec.value}
                 </span>
-                <span className="text-[11px] text-zinc-400 block mt-0.5 leading-snug">
+                <span className="relative z-10 text-[11px] text-zinc-400 block mt-0.5 leading-snug">
                   {spec.label}
                 </span>
               </div>
@@ -481,15 +483,16 @@ export function TrafficForecastingCaseStudy({
                 title: 'Multi-Modal Future Uncertainty',
                 body: 'A single deterministic regression trained with MAE averages over plausible congestion outcomes rather than expressing alternative futures.',
               },
-            ].map((item) => (
+            ].map((item, idx) => (
               <div
                 key={item.title}
-                className="rounded-xl bg-[#111114] border border-white/[0.08] p-4 sm:p-5 space-y-1.5"
+                className="bento-wire-card p-4 sm:p-5 space-y-1.5"
               >
-                <h3 className="font-display text-[15px] font-semibold text-white leading-snug">
+                <BentoWireframeArt variant={idx % 2 === 0 ? 'corner-arc' : 'grid-mesh'} className="opacity-80" />
+                <h3 className="relative z-10 font-display text-[15px] font-semibold text-white leading-snug">
                   {item.title}
                 </h3>
-                <p className="text-[13px] text-zinc-400 leading-relaxed">{item.body}</p>
+                <p className="relative z-10 text-[13px] text-zinc-400 leading-relaxed">{item.body}</p>
               </div>
             ))}
           </div>
@@ -665,12 +668,13 @@ export function TrafficForecastingCaseStudy({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl bg-[#111114] border border-white/[0.09] p-5 space-y-3">
-              <div className="flex items-center gap-2 text-white font-display font-semibold text-base">
+            <div className="bento-wire-card p-5 space-y-3">
+              <BentoWireframeArt variant="grid-mesh" className="opacity-70" />
+              <div className="relative z-10 flex items-center gap-2 text-white font-display font-semibold text-base">
                 <Layers className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
                 <span>Data Engineering</span>
               </div>
-              <ul className="space-y-2 text-[13.5px] text-zinc-300 leading-relaxed">
+              <ul className="relative z-10 space-y-2 text-[13.5px] text-zinc-300 leading-relaxed">
                 <li>· Daily HDF5 traffic grid files from Traffic4Cast 2021 Berlin.</li>
                 <li>· Original split: 285 train / 7 val / 72 test days; sampled subset: <strong className="text-white">50 / 7 / 14 days</strong>.</li>
                 <li>· Seeded, weekday-balanced sampling with <strong className="text-white">no day shared between splits</strong>.</li>
@@ -680,12 +684,13 @@ export function TrafficForecastingCaseStudy({
               </ul>
             </div>
 
-            <div className="rounded-xl bg-[#111114] border border-white/[0.09] p-5 space-y-3">
-              <div className="flex items-center gap-2 text-white font-display font-semibold text-base">
+            <div className="bento-wire-card p-5 space-y-3">
+              <BentoWireframeArt variant="corner-arc" className="opacity-75" />
+              <div className="relative z-10 flex items-center gap-2 text-white font-display font-semibold text-base">
                 <FlaskConical className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
                 <span>Evaluation Design</span>
               </div>
-              <ul className="space-y-2 text-[13.5px] text-zinc-300 leading-relaxed">
+              <ul className="relative z-10 space-y-2 text-[13.5px] text-zinc-300 leading-relaxed">
                 <li>· Primary metrics computed on <strong className="text-white">road-masked pixels only</strong>: MAE, RMSE, and R².</li>
                 <li>· Prevents the 91–94% empty background from hiding real forecasting errors along active roads.</li>
                 <li>· <strong className="text-white">Whole-map MAE</strong> reported alongside road metrics to catch false predictions leaking into non-road areas.</li>
@@ -693,12 +698,13 @@ export function TrafficForecastingCaseStudy({
               </ul>
             </div>
 
-            <div className="rounded-xl bg-[#111114] border border-white/[0.09] p-5 space-y-3">
-              <div className="flex items-center gap-2 text-white font-display font-semibold text-base">
+            <div className="bento-wire-card p-5 space-y-3">
+              <BentoWireframeArt variant="stacked-sheets" className="opacity-65" />
+              <div className="relative z-10 flex items-center gap-2 text-white font-display font-semibold text-base">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
                 <span>Training &amp; Optimization</span>
               </div>
-              <ul className="space-y-2 text-[13.5px] text-zinc-300 leading-relaxed">
+              <ul className="relative z-10 space-y-2 text-[13.5px] text-zinc-300 leading-relaxed">
                 <li>· Diffusion trained on <strong className="text-white">128 × 128 road-biased crops</strong> so updates focus on informative road regions.</li>
                 <li>· Batch size 8 with Adam optimizer and cosine learning-rate decay.</li>
                 <li>· Exponential Moving Average (EMA) weights maintained for sampling stability.</li>
@@ -729,41 +735,50 @@ export function TrafficForecastingCaseStudy({
           </div>
 
           {/* Key Quantitative Findings Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <div className="rounded-xl bg-[#111114] border border-emerald-500/30 p-5 space-y-1.5">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-emerald-300 block">
-                Lowest Volume Road MAE
-              </span>
-              <span className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums block">
-                0.0234
-              </span>
-              <p className="text-xs text-zinc-300 leading-relaxed">
-                ConvLSTM (Hansika Mittal) beat U-Net (<span className="font-mono">0.0261</span>) and Diffusion (<span className="font-mono">0.0302</span>) on volume MAE. Other ConvLSTM metrics were not reported.
-              </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bento-wire-card p-6 space-y-1.5 min-h-[172px] flex flex-col justify-end">
+              <BentoWireframeArt variant="pill-bars" />
+              <div className="relative z-10 space-y-1 pt-10">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-emerald-300 block">
+                  Lowest Volume Road MAE
+                </span>
+                <span className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums block">
+                  0.0234
+                </span>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  ConvLSTM (Hansika Mittal) beat U-Net (<span className="font-mono">0.0261</span>) and Diffusion (<span className="font-mono">0.0302</span>) on volume MAE. Other ConvLSTM metrics were not reported.
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-xl bg-[#111114] border border-blue-500/30 p-5 space-y-1.5">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-blue-300 block">
-                Lowest Speed Road MAE
-              </span>
-              <span className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums block">
-                0.0874
-              </span>
-              <p className="text-xs text-zinc-300 leading-relaxed">
-                U-Net baseline clearly outperformed ConvLSTM (<span className="font-mono">0.1065</span>) and U-Net + Diffusion (<span className="font-mono">0.1186</span>) on speed.
-              </p>
+            <div className="bento-wire-card p-6 space-y-1.5 min-h-[172px] flex flex-col justify-end">
+              <BentoWireframeArt variant="dial-ticks" />
+              <div className="relative z-10 space-y-1 pt-12">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-blue-300 block">
+                  Lowest Speed Road MAE
+                </span>
+                <span className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums block">
+                  0.0874
+                </span>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  U-Net baseline clearly outperformed ConvLSTM (<span className="font-mono">0.1065</span>) and U-Net + Diffusion (<span className="font-mono">0.1186</span>) on speed.
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-xl bg-[#111114] border border-white/[0.18] p-5 space-y-1.5">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-300 block">
-                Best Combined Avg MAE
-              </span>
-              <span className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums block">
-                0.0568
-              </span>
-              <p className="text-xs text-zinc-300 leading-relaxed">
-                U-Net leads overall average (Volume &amp; Speed), ahead of ConvLSTM (<span className="font-mono">0.0650</span>) and U-Net + Diffusion (<span className="font-mono">0.0744</span>).
-              </p>
+            <div className="bento-wire-card p-6 space-y-1.5 min-h-[172px] flex flex-col justify-end">
+              <BentoWireframeArt variant="pill-bars" className="opacity-80" />
+              <div className="relative z-10 space-y-1 pt-10">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-300 block">
+                  Best Combined Avg MAE
+                </span>
+                <span className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums block">
+                  0.0568
+                </span>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  U-Net leads overall average (Volume &amp; Speed), ahead of ConvLSTM (<span className="font-mono">0.0650</span>) and U-Net + Diffusion (<span className="font-mono">0.0744</span>).
+                </p>
+              </div>
             </div>
           </div>
 
@@ -1055,16 +1070,17 @@ export function TrafficForecastingCaseStudy({
                   'Sample diversity was not established as calibrated uncertainty.',
                 ],
               },
-            ].map((item) => (
+            ].map((item, idx) => (
               <div
                 key={item.name}
-                className="rounded-xl bg-[#111114] border border-white/[0.09] p-5 space-y-3"
+                className="bento-wire-card p-5 space-y-3"
               >
-                <div>
+                <BentoWireframeArt variant={idx === 1 ? 'grid-mesh' : 'corner-arc'} className="opacity-70" />
+                <div className="relative z-10">
                   <h3 className="font-display text-base font-semibold text-white">{item.name}</h3>
                   <span className="font-mono text-[11px] text-zinc-500">{item.tag}</span>
                 </div>
-                <ul className="space-y-2 text-[13px] text-zinc-300 leading-relaxed">
+                <ul className="relative z-10 space-y-2 text-[13px] text-zinc-300 leading-relaxed">
                   {item.points.map((pt) => (
                     <li key={pt} className="flex items-start gap-2">
                       <span
@@ -1091,11 +1107,12 @@ export function TrafficForecastingCaseStudy({
             </h2>
           </div>
 
-          <div className="rounded-xl bg-[#111114] border border-white/[0.09] p-5 sm:p-6 space-y-3 max-w-4xl">
-            <p className="text-[14.5px] sm:text-[15px] text-zinc-300 leading-relaxed">
+          <div className="bento-wire-card p-5 sm:p-6 space-y-3 max-w-4xl">
+            <BentoWireframeArt variant="stacked-sheets" className="opacity-55" />
+            <p className="relative z-10 text-[14.5px] sm:text-[15px] text-zinc-300 leading-relaxed">
               A model fitted to one city’s road topology and commuting rhythms does not automatically transfer to another city with different street geometry and traffic patterns. The project therefore explored <strong className="text-white">preliminary zero-shot transfer</strong> from Berlin to Istanbul.
             </p>
-            <p className="text-sm text-zinc-400 leading-relaxed">
+            <p className="relative z-10 text-sm text-zinc-400 leading-relaxed">
               <strong className="text-zinc-200">Evaluation scope caveat:</strong> The Istanbul experiment was preliminary and did <strong className="text-zinc-200">not</strong> produce a completed, comprehensive multi-window benchmark across all three models. Cross-city generalization is therefore treated as an open question rather than a proven result, and no comparative table is claimed here.
             </p>
           </div>
@@ -1114,8 +1131,9 @@ export function TrafficForecastingCaseStudy({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-xl bg-[#111114] border border-blue-500/30 p-5 sm:p-6 space-y-3">
-              <div>
+            <div className="bento-wire-card p-5 sm:p-6 space-y-3 !border-blue-500/30">
+              <BentoWireframeArt variant="grid-mesh" className="opacity-65" />
+              <div className="relative z-10">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-blue-300 block">
                   My Contributions
                 </span>
@@ -1123,7 +1141,7 @@ export function TrafficForecastingCaseStudy({
                   Ananda Jana
                 </h3>
               </div>
-              <ul className="space-y-2 text-[13.5px] text-zinc-300 leading-relaxed">
+              <ul className="relative z-10 space-y-2 text-[13.5px] text-zinc-300 leading-relaxed">
                 <li>· Designed the experimental setup and preprocessing pipeline.</li>
                 <li>· Implemented historical windowing, normalization, and road masking.</li>
                 <li>· Built the U-Net architecture.</li>
@@ -1134,8 +1152,9 @@ export function TrafficForecastingCaseStudy({
               </ul>
             </div>
 
-            <div className="rounded-xl bg-[#111114] border border-emerald-500/25 p-5 sm:p-6 space-y-3">
-              <div>
+            <div className="bento-wire-card p-5 sm:p-6 space-y-3 !border-emerald-500/25">
+              <BentoWireframeArt variant="corner-arc" className="opacity-65" />
+              <div className="relative z-10">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-emerald-300 block">
                   Collaborator Contributions
                 </span>
@@ -1143,7 +1162,7 @@ export function TrafficForecastingCaseStudy({
                   Hansika Mittal
                 </h3>
               </div>
-              <ul className="space-y-2 text-[13.5px] text-zinc-300 leading-relaxed">
+              <ul className="relative z-10 space-y-2 text-[13.5px] text-zinc-300 leading-relaxed">
                 <li>· Proposed the core problem statement.</li>
                 <li>· Designed the ConvLSTM architecture.</li>
                 <li>· Trained the ConvLSTM end-to-end.</li>
@@ -1166,11 +1185,12 @@ export function TrafficForecastingCaseStudy({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="rounded-xl bg-[#111114] border border-white/[0.09] p-5 sm:p-6 space-y-3">
-              <h3 className="font-display text-base font-semibold text-white">
+            <div className="bento-wire-card p-5 sm:p-6 space-y-3">
+              <BentoWireframeArt variant="corner-arc" className="opacity-65" />
+              <h3 className="relative z-10 font-display text-base font-semibold text-white">
                 Key Lessons from the Evidence
               </h3>
-              <ul className="space-y-2.5 text-[13.5px] text-zinc-300 leading-relaxed">
+              <ul className="relative z-10 space-y-2.5 text-[13.5px] text-zinc-300 leading-relaxed">
                 <li>· A more sophisticated architecture does not automatically improve forecasting.</li>
                 <li>· Residual diffusion only succeeds when the residual error retains learnable structure.</li>
                 <li>· Volume and speed behave differently and should not be treated as equally predictable targets.</li>
@@ -1180,11 +1200,12 @@ export function TrafficForecastingCaseStudy({
               </ul>
             </div>
 
-            <div className="rounded-xl bg-[#111114] border border-white/[0.09] p-5 sm:p-6 space-y-3">
-              <h3 className="font-display text-base font-semibold text-white">
+            <div className="bento-wire-card p-5 sm:p-6 space-y-3">
+              <BentoWireframeArt variant="stacked-sheets" className="opacity-55" />
+              <h3 className="relative z-10 font-display text-base font-semibold text-white">
                 Future Research Directions
               </h3>
-              <ul className="space-y-2.5 text-[13.5px] text-zinc-300 leading-relaxed">
+              <ul className="relative z-10 space-y-2.5 text-[13.5px] text-zinc-300 leading-relaxed">
                 <li>· Specialized modelling for sparse, count-like volume targets.</li>
                 <li>· Training diffusion directly on future traffic maps instead of residual corrections.</li>
                 <li>· Combining recurrent temporal encoders (like ConvLSTM) with generative diffusion.</li>
@@ -1204,9 +1225,9 @@ export function TrafficForecastingCaseStudy({
           <button
             type="button"
             onClick={() => onSelectProject(prevProject)}
-            className="group p-5 rounded-xl bg-[#111114] border border-white/[0.09] hover:border-white/25 text-left flex items-center justify-between gap-4 cursor-pointer transition-colors"
+            className="bento-wire-card group p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
           >
-            <div className="min-w-0">
+            <div className="relative z-10 min-w-0">
               <span className="text-[11px] font-mono text-zinc-500 flex items-center gap-1.5">
                 <ArrowLeft className="w-3 h-3" aria-hidden="true" />
                 <span>Previous Project</span>
@@ -1220,9 +1241,9 @@ export function TrafficForecastingCaseStudy({
           <button
             type="button"
             onClick={() => onSelectProject(nextProject)}
-            className="group p-5 rounded-xl bg-[#111114] border border-white/[0.09] hover:border-white/25 text-right flex items-center justify-end gap-4 cursor-pointer transition-colors"
+            className="bento-wire-card group p-5 text-right flex items-center justify-end gap-4 cursor-pointer"
           >
-            <div className="min-w-0">
+            <div className="relative z-10 min-w-0">
               <span className="text-[11px] font-mono text-zinc-500 flex items-center justify-end gap-1.5">
                 <span>Next Project</span>
                 <ArrowRight className="w-3 h-3" aria-hidden="true" />

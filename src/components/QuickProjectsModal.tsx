@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
-import { ArrowRight, ArrowUpRight, Layers, X } from 'lucide-react';
+import { ArrowRight, Layers, X } from 'lucide-react';
 import { RESEARCH_PROJECTS, ResearchProject } from '../data/portfolioData';
-import { getCategoryAccentText, getProjectPreviewBg } from '../theme/cardTheme';
-import { BrutalistProjectIllustration } from './BrutalistIllustrations';
+import { CaseStudyCard } from './CaseStudyCard';
 
 interface QuickProjectsModalProps {
   isOpen: boolean;
@@ -80,69 +79,14 @@ export function QuickProjectsModal({
 
         {/* Cards Grid */}
         <div className="p-5 sm:p-8 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-            {RESEARCH_PROJECTS.map((project) => {
-              const previewBg = getProjectPreviewBg(project.category);
-              const accentText = getCategoryAccentText(project.category);
-
-              return (
-                <button
-                  key={project.id}
-                  type="button"
-                  onClick={() => onSelectProject(project)}
-                  className="group text-left rounded-2xl bg-[#16161B] border border-white/[0.08] hover:border-white/25 overflow-hidden flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <div className="w-full">
-                    <div className={`${previewBg} p-3.5 border-b border-white/[0.06]`}>
-                      <div className="rounded-lg overflow-hidden bg-[#F3EFE6] ring-1 ring-white/10">
-                        <BrutalistProjectIllustration
-                          projectId={project.id}
-                          className="w-full h-auto block transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="p-4 sm:p-5 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                        <span className={`${accentText} truncate`}>
-                          {project.index}. {project.categoryLabel}
-                        </span>
-                        <span className="text-zinc-500 shrink-0 tabular-nums">
-                          {project.timeframe}
-                        </span>
-                      </div>
-
-                      <h3 className="font-display text-base sm:text-[17px] font-semibold tracking-tight text-white leading-snug group-hover:text-zinc-100">
-                        {project.title}
-                      </h3>
-
-                      <p className="text-xs sm:text-[13px] text-zinc-400 leading-relaxed line-clamp-3">
-                        {project.coreContribution}
-                      </p>
-
-                      <div className="pt-1 flex flex-wrap gap-1.5">
-                        {project.techStack.slice(0, 3).map((item) => (
-                          <span
-                            key={item}
-                            className="inline-block rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10.5px] font-mono text-zinc-400"
-                          >
-                            {item}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="w-full px-4 sm:px-5 py-3 border-t border-white/[0.06] bg-white/[0.02] group-hover:bg-white/[0.06] transition-colors flex items-center justify-between gap-2 text-xs font-medium text-zinc-300 group-hover:text-white">
-                    <span>Inspect Technical Spec</span>
-                    <ArrowUpRight
-                      className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </button>
-              );
-            })}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {RESEARCH_PROJECTS.map((project) => (
+              <CaseStudyCard
+                key={project.id}
+                project={project}
+                onOpen={(selected) => onSelectProject(selected)}
+              />
+            ))}
           </div>
 
           {/* Quick Jump Shortcuts */}

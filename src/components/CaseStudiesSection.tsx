@@ -63,10 +63,10 @@ export function CaseStudiesSection({
                     key={btn.id}
                     type="button"
                     onClick={() => onFilterChange(btn.id)}
-                    className={`px-4 py-2 text-xs sm:text-[13px] font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[38px] border ${
+                    className={`px-4 py-2 text-xs sm:text-[13px] font-medium rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer min-h-[38px] border-[1.5px] ${
                       active
-                        ? 'bg-white text-[#09090B] border-white font-semibold'
-                        : 'bg-transparent text-zinc-400 border-white/[0.1] hover:text-white hover:border-white/25'
+                        ? 'bg-gradient-to-b from-[#2563eb] to-[#1d4ed8] text-white border-blue-300/50 font-semibold shadow-[0_6px_16px_-6px_rgba(37,99,235,0.65)]'
+                        : 'bg-[#0b0b0e] text-zinc-300 border-white/15 hover:text-white hover:border-white/35'
                     }`}
                   >
                     {btn.label}
@@ -77,28 +77,24 @@ export function CaseStudiesSection({
           </div>
         </Reveal>
 
-        {/* Balanced 2-Column Project Cards Grid (1 featured wide horizontal card + 2 equal below) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-          {filteredProjects.map((project, index) => {
-            const isFeatured = filter === 'all' && index === 0;
-            return (
-              <Reveal
-                key={project.id}
-                delay={(index % 2) * 90}
-                variant="scale"
-                className={`h-full ${isFeatured ? 'lg:col-span-2' : ''}`}
-              >
-                <CaseStudyCard
-                  project={project}
-                  featured={isFeatured}
-                  isExpanded={Boolean(expandedTechIds[project.id])}
-                  isHighlighted={highlightedProjectIds.includes(project.id)}
-                  onToggleExpand={onToggleTechExpand}
-                  onOpen={onSelectStudy}
-                />
-              </Reveal>
-            );
-          })}
+        {/* Compact 3-Column Project Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {filteredProjects.map((project, index) => (
+            <Reveal
+              key={project.id}
+              delay={index * 80}
+              variant="scale"
+              className="h-full"
+            >
+              <CaseStudyCard
+                project={project}
+                isExpanded={Boolean(expandedTechIds[project.id])}
+                isHighlighted={highlightedProjectIds.includes(project.id)}
+                onToggleExpand={onToggleTechExpand}
+                onOpen={onSelectStudy}
+              />
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

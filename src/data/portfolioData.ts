@@ -68,6 +68,8 @@ export interface ResearchProject {
   sheets: ArtifactSheet[];
   githubUrl?: string;
   paperOrReportUrl?: string;
+  thumbnailUrl?: string;
+  thumbnailAlt?: string;
 }
 
 export interface ExperienceItem {
@@ -118,21 +120,21 @@ export const PROFILE = {
   resumePdfUrl: publicAsset('assets/aistudio/ANANDA_RESUME_7_12_d64b3599.pdf'),
   portraitUrl: publicAsset('assets/aistudio/001___THUMBNAIL__DesignREELcoverDAY3_8f977efa.png'),
   summary:
-    'BS-MS Data Science student at IISER Thiruvananthapuram (CGPA 9.81/10) with research experience in computer vision (ISRO-funded lunar imaging pipeline) and graph learning (Hypergraph Neural Networks, IIT ISM Dhanbad). Built deep learning systems spanning U-Net, ConvLSTM, and conditional diffusion models on real spatiotemporal datasets.',
+    'Data Science researcher with hands-on work in lunar computer vision (ISRO-funded, IISER TVM), hypergraph neural networks (IIT ISM Dhanbad), and spatiotemporal diffusion models.',
   targetRoles: [
-    'Machine Learning',
-    'Computer Vision',
-    'Generative AI',
-    'Data Science',
-    'Graph Learning',
-    'Research (Assistant / Applied)',
+    'ML Engineer',
+    'Generative AI Engineer',
+    'Computer Vision Engineer',
+    'Forward Deployed Engineer',
+    'Data Scientist',
+    'Research Intern / Assistant',
   ],
   adjacentRoles: [
-    'ML Engineering',
-    'Scientific Computing',
+    'Applied Scientist',
+    'Scientific Computing Intern',
   ],
   seekingLine:
-    'Seeking roles in Machine Learning, Computer Vision, Generative AI, Data Science, Graph Learning, and Applied Research (also open to ML Engineering and Scientific Computing).',
+    'Seeking ML Engineer, Generative AI Engineer, Computer Vision Engineer, Forward Deployed Engineer, Data Scientist, and Research Intern / Assistant roles.',
   researchInterests:
     'Computer vision, generative modeling, and graph-based learning; spatiotemporal prediction, uncertainty estimation, and higher-order relational modeling on hypergraphs; building scalable, reproducible ML systems grounded in real data constraints.',
 };
@@ -474,6 +476,8 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
       },
     ],
     githubUrl: 'https://github.com/anandaASURE/Spatio-Temporal-Traffic-Forecasting',
+    thumbnailUrl: publicAsset('assets/aistudio/image_1f458e36.png'),
+    thumbnailAlt: 'Spatio-Temporal Traffic Forecasting: U-Net, ConvLSTM, and Conditional Residual Diffusion thumbnail',
   },
   {
     id: 'moonknight-cv',
@@ -634,7 +638,9 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
         metricValue: 'PDS XML → HDF5',
       },
     ],
-    githubUrl: 'https://github.com/anandaASURE/MoonKnightCV',
+    githubUrl: 'https://github.com/anandaASURE/MoonKnightCV-Lunar-pds',
+    thumbnailUrl: publicAsset('assets/aistudio/image_f8985af7.png'),
+    thumbnailAlt: 'MoonKnightCV lunar orbital computer vision pipeline thumbnail',
   },
   {
     id: 'hypergraph-survey',
@@ -801,6 +807,8 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
       },
     ],
     githubUrl: 'https://github.com/anandaASURE/Karate-Club-Community-Detection',
+    thumbnailUrl: publicAsset('assets/aistudio/image_ba19d8c4.png'),
+    thumbnailAlt: 'HyperGraph Deep Learning literature survey and graph visualization thumbnail',
   },
 ];
 

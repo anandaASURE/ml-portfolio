@@ -3,17 +3,22 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CaseStudiesSection } from './components/CaseStudiesSection';
-import { CaseStudyModal } from './components/CaseStudyModal';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
 import { ContactFooter } from './components/ContactFooter';
 import { ExperienceSection } from './components/ExperienceSection';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
+import { ProjectDetailPage } from './components/ProjectDetailPage';
 import { QuickProjectsModal } from './components/QuickProjectsModal';
 import { SkillProjectsModal } from './components/SkillProjectsModal';
-import { MajorSkill, ProjectCategory, ResearchProject } from './data/portfolioData';
+import {
+  MajorSkill,
+  ProjectCategory,
+  RESEARCH_PROJECTS,
+  ResearchProject,
+} from './data/portfolioData';
 import { THEME_CLASSES } from './theme/cardTheme';
 
 export default function App() {
@@ -26,14 +31,43 @@ export default function App() {
   const [highlightedProjectIds, setHighlightedProjectIds] = useState<string[]>([]);
   const [highlightedExperienceId, setHighlightedExperienceId] = useState<string | null>(null);
 
+  // Sync browser Back/Forward with hash-based full-page project route
+  useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith('#project-page/')) {
+        const id = hash.replace('#project-page/', '');
+        const match = RESEARCH_PROJECTS.find((p) => p.id === id) || null;
+        setSelectedProject(match);
+      } else {
+        setSelectedProject(null);
+        setSelectedSheetId(undefined);
+      }
+    };
+
+    syncFromHash();
+    window.addEventListener('popstate', syncFromHash);
+    return () => window.removeEventListener('popstate', syncFromHash);
+  }, []);
+
   const handleSelectStudy = (study: ResearchProject, initialSheetId?: string) => {
+    setSelectedSkill(null);
+    setQuickProjectsOpen(false);
     setSelectedProject(study);
     setSelectedSheetId(initialSheetId);
+    window.history.pushState(null, '', `#project-page/${study.id}`);
   };
 
-  const handleCloseModal = () => {
+  const handleBackToProjects = () => {
     setSelectedProject(null);
     setSelectedSheetId(undefined);
+    window.history.pushState(null, '', '#projects');
+    window.setTimeout(() => {
+      const el = document.getElementById('projects');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 60);
   };
 
   const handleToggleTechExpand = (studyId: string) => {
@@ -44,34 +78,11 @@ export default function App() {
   };
 
   const navigateAndOpenProject = (project: ResearchProject) => {
-    setSelectedSkill(null);
-    setQuickProjectsOpen(false);
-    setProjectFilter('all');
-
-    setExpandedTechIds((prev) => ({
-      ...prev,
-      [project.id]: true,
-    }));
-
-    setHighlightedProjectIds([project.id]);
-    window.setTimeout(() => {
-      setHighlightedProjectIds((current) =>
-        current.length === 1 && current[0] === project.id ? [] : current
-      );
-    }, 2200);
-
-    window.setTimeout(() => {
-      const el = document.getElementById(`project-${project.id}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      window.setTimeout(() => {
-        handleSelectStudy(project);
-      }, 260);
-    }, 90);
+    handleSelectStudy(project);
   };
 
   const handleSelectIiserTvm = () => {
+    setSelectedProject(null);
     setProjectFilter('all');
     const iiserProjectIds = ['moonknight-cv', 'traffic-forecasting'];
     setHighlightedProjectIds(iiserProjectIds);
@@ -92,6 +103,7 @@ export default function App() {
   };
 
   const handleSelectIitDhanbad = () => {
+    setSelectedProject(null);
     const expId = 'iit-dhanbad';
     setHighlightedExperienceId(expId);
     window.setTimeout(() => {
@@ -109,14 +121,24 @@ export default function App() {
   };
 
   const handleJumpToSection = (sectionId: string) => {
+    const wasInProject = selectedProject !== null;
     setSelectedSkill(null);
     setQuickProjectsOpen(false);
+    setSelectedProject(null);
+    setSelectedSheetId(undefined);
+    if (wasInProject) {
+      window.history.pushState(null, '', sectionId === 'top' ? '#' : `#${sectionId}`);
+    }
     window.setTimeout(() => {
+      if (sectionId === 'top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       const el = document.getElementById(sectionId);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth' });
       }
-    }, 80);
+    }, wasInProject ? 80 : 30);
   };
 
   const handleExploreWork = () => {
@@ -128,32 +150,38 @@ export default function App() {
 
   return (
     <div className={`min-h-screen flex flex-col ${THEME_CLASSES.pageBg} text-[#FAFAFA]`}>
-      <Navbar />
+      <Navbar onNavigate={handleJumpToSection} />
       <main className="flex-1">
-        <HeroSection
-          onExploreWork={handleExploreWork}
-          onOpenQuickProjects={() => setQuickProjectsOpen(true)}
-          onSelectSkill={(skill) => setSelectedSkill(skill)}
-          onSelectIiserTvm={handleSelectIiserTvm}
-          onSelectIitDhanbad={handleSelectIitDhanbad}
-        />
-        <CapabilitiesSection onSelectSkill={(skill) => setSelectedSkill(skill)} />
-        <CaseStudiesSection
-          filter={projectFilter}
-          onFilterChange={setProjectFilter}
-          expandedTechIds={expandedTechIds}
-          highlightedProjectIds={highlightedProjectIds}
-          onToggleTechExpand={handleToggleTechExpand}
-          onSelectStudy={handleSelectStudy}
-        />
-        <ExperienceSection highlightedExperienceId={highlightedExperienceId} />
+        {selectedProject ? (
+          <ProjectDetailPage
+            project={selectedProject}
+            initialSheetId={selectedSheetId}
+            onBack={handleBackToProjects}
+            onSelectProject={(project) => handleSelectStudy(project)}
+          />
+        ) : (
+          <>
+            <HeroSection
+              onExploreWork={handleExploreWork}
+              onOpenQuickProjects={() => setQuickProjectsOpen(true)}
+              onSelectSkill={(skill) => setSelectedSkill(skill)}
+              onSelectIiserTvm={handleSelectIiserTvm}
+              onSelectIitDhanbad={handleSelectIitDhanbad}
+            />
+            <CapabilitiesSection onSelectSkill={(skill) => setSelectedSkill(skill)} />
+            <CaseStudiesSection
+              filter={projectFilter}
+              onFilterChange={setProjectFilter}
+              expandedTechIds={expandedTechIds}
+              highlightedProjectIds={highlightedProjectIds}
+              onToggleTechExpand={handleToggleTechExpand}
+              onSelectStudy={handleSelectStudy}
+            />
+            <ExperienceSection highlightedExperienceId={highlightedExperienceId} />
+          </>
+        )}
       </main>
       <ContactFooter />
-      <CaseStudyModal
-        project={selectedProject}
-        initialSheetId={selectedSheetId}
-        onClose={handleCloseModal}
-      />
       <QuickProjectsModal
         isOpen={quickProjectsOpen}
         onClose={() => setQuickProjectsOpen(false)}

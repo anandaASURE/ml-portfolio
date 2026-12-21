@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, Download, Github, Linkedin, Mail } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 import { THEME_CLASSES } from '../theme/cardTheme';
+import { TimelineVectorMark } from './GeometricVectorIcons';
 import { Reveal } from './Reveal';
 
 export function ContactFooter() {
@@ -25,9 +26,12 @@ export function ContactFooter() {
           <div className="obsidian-card p-6 sm:p-10 lg:p-12">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="space-y-3 max-w-xl">
-                <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-white [text-wrap:balance]">
-                  Let’s talk about research &amp; engineering roles.
-                </h2>
+                <div className="flex items-center gap-3.5">
+                  <TimelineVectorMark variant="contact" className="w-11 h-11 shrink-0" />
+                  <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-white [text-wrap:balance]">
+                    Let’s talk about research &amp; engineering roles.
+                  </h2>
+                </div>
                 <p className="text-[15px] text-zinc-400 leading-relaxed">
                   Open to Machine Learning, Computer Vision, Generative AI, Data Science, Graph Learning, Applied Research, and Scientific Computing opportunities.
                 </p>
@@ -55,7 +59,7 @@ export function ContactFooter() {
                   >
                     {copied ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                        <Check className="w-4 h-4 text-blue-700 shrink-0" aria-hidden="true" />
                         <span>Copied</span>
                       </>
                     ) : (

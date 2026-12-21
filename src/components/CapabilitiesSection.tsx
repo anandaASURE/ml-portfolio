@@ -1,21 +1,30 @@
 import { useState } from 'react';
 import {
   ArrowUpRight,
-  BrainCircuit,
   ChevronDown,
   ChevronUp,
   Code2,
-  Database,
-  Network,
-  ScanEye,
-  Terminal,
 } from 'lucide-react';
 import { CAPABILITY_GROUPS, MAJOR_SKILLS, MajorSkill } from '../data/portfolioData';
-import { getCategoryIconBox, THEME_CLASSES } from '../theme/cardTheme';
+import { THEME_CLASSES } from '../theme/cardTheme';
+import { SkillCornerMotif, SkillVectorIcon } from './GeometricVectorIcons';
 import { Reveal } from './Reveal';
 
 interface CapabilitiesSectionProps {
   onSelectSkill: (skill: MajorSkill) => void;
+}
+
+interface AuroraSkillCard {
+  id: 'ml-genai' | 'cv' | 'graph-math' | 'data-computing' | 'languages-tools';
+  auroraClass: string;
+  label: string;
+  title: string;
+  leadSentence: string;
+  mutedSentence: string;
+  chips: string[];
+  details: string[];
+  segmentIndex: number;
+  footnote?: string;
 }
 
 interface TechnicalDetailsToggleProps {
@@ -34,19 +43,19 @@ function TechnicalDetailsToggle({
   const panelId = `skill-details-${id}`;
 
   return (
-    <div className="relative z-10 mt-auto pt-1">
+    <div className="relative z-10 pt-1">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className="group/toggle inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-200 transition-colors duration-150 cursor-pointer py-1 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70"
+        className="group/toggle inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/[0.16] bg-white/[0.045] hover:bg-white/[0.1] hover:border-white/[0.28] text-xs font-medium text-zinc-200 hover:text-white transition-all duration-150 cursor-pointer backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70"
       >
         <span>Technical details</span>
         <ChevronDown
           aria-hidden="true"
           className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${
-            isOpen ? 'rotate-180 text-zinc-300' : 'text-zinc-500 group-hover/toggle:text-zinc-300'
+            isOpen ? 'rotate-180 text-white' : 'text-zinc-400 group-hover/toggle:text-white'
           }`}
         />
       </button>
@@ -60,16 +69,16 @@ function TechnicalDetailsToggle({
       >
         <div className="overflow-hidden">
           {items.length === 1 ? (
-            <p className="pt-2 text-xs text-zinc-500 leading-relaxed">
+            <p className="pt-3 text-xs text-zinc-400 leading-relaxed">
               {items[0]}
             </p>
           ) : (
-            <ul className="pt-2 space-y-1.5 text-xs text-zinc-500 leading-relaxed">
+            <ul className="pt-3 space-y-1.5 text-xs text-zinc-400 leading-relaxed">
               {items.map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <span
                     aria-hidden="true"
-                    className="mt-[7px] w-1 h-1 rounded-full bg-zinc-600 shrink-0"
+                    className="mt-[7px] w-1 h-1 rounded-full bg-zinc-400 shrink-0"
                   />
                   <span>{item}</span>
                 </li>
@@ -78,6 +87,24 @@ function TechnicalDetailsToggle({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function SegmentBar({ activeIndex, total = 5 }: { activeIndex: number; total?: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative z-10 flex items-center gap-1.5 pt-2"
+    >
+      {Array.from({ length: total }).map((_, idx) => (
+        <span
+          key={idx}
+          className={`h-[3px] flex-1 rounded-full transition-colors duration-200 ${
+            idx === activeIndex ? 'bg-white' : 'bg-white/[0.15]'
+          }`}
+        />
+      ))}
     </div>
   );
 }
@@ -95,83 +122,179 @@ export function CapabilitiesSection({ onSelectSkill }: CapabilitiesSectionProps)
 
   const toolsGroup = CAPABILITY_GROUPS[3];
 
-  const mlChips = [
-    'Deep Learning',
-    'Diffusion Models',
-    'Generative AI',
-    'CNNs',
-    'Sequence Models',
-    'Uncertainty Quantification',
-  ];
-  const mlDetails = [
-    'Conditional Residual Diffusion (DDIM Sampler)',
-    'Cosine Noise Schedules & v-Prediction Loss',
-    'Spatial Residual Uncertainty Quantification',
-    'Convolutional (U-Net) & Recurrent (ConvLSTM) Models',
-  ];
-
-  const cvChips = [
-    'Image Processing',
-    'Segmentation',
-    'Feature Extraction',
-    'Geospatial Imagery',
-    'OpenCV',
-  ];
-  const cvDetails = [
-    'Automated Overlapping Tiling (256×256, 50% Overlap)',
-    'Otsu Adaptive Thresholding & Shadow Binarization',
-    'Morphological Noise Filtering (Opening / Closing)',
-    'PDS3/PDS4 XML Header Parsing & Geospatial Offsets',
-  ];
-
-  const graphChips = [
-    'HyperGNNs',
-    'HGNN',
-    'HyperGCN',
-    'HyperGT',
-    'AllSet',
-    'UniGNN',
-    'Spectral Bipartition',
-    'Optimization',
-  ];
-  const graphDetails = [
-    'Probability, statistics, multivariable calculus, Fourier analysis, and linear algebra.',
-  ];
-
-  const dataChips = [
-    'NumPy',
-    'SciPy',
-    'Pandas',
-    'GDAL',
-    'HDF5',
-    'SQL',
-    'Data Pipelines',
-  ];
-  const dataDetails = [
-    'Raw lunar PDS3/PDS4 imagery parsed via GDAL and OpenCV to structured HDF5 tensors',
-    'NumPy/SciPy numerical workflows',
-    'Pandas feature engineering',
-    'MySQL queries',
-  ];
-
-  const toolsChips = [
-    'Python',
-    'C',
-    'C++',
-    'R',
-    'PyTorch',
-    'TensorFlow',
-    'Git',
-    'Jupyter',
-    'Linux',
-  ];
-  const toolsDetails = [
-    'Colab Crash Recovery',
-    'Reproducible research workflows',
+  const cards: AuroraSkillCard[] = [
+    {
+      id: 'ml-genai',
+      auroraClass: 'aurora-ml',
+      label: 'Generative AI',
+      title: 'Machine Learning & GenAI',
+      leadSentence: 'I build and evaluate deep learning and generative models',
+      mutedSentence: 'that turn complex data into reliable predictions.',
+      chips: [
+        'Deep Learning',
+        'Diffusion Models',
+        'Generative AI',
+        'CNNs',
+        'Sequence Models',
+        'Uncertainty Quantification',
+      ],
+      details: [
+        'Conditional Residual Diffusion (DDIM Sampler)',
+        'Cosine Noise Schedules & v-Prediction Loss',
+        'Spatial Residual Uncertainty Quantification',
+        'Convolutional (U-Net) & Recurrent (ConvLSTM) Models',
+      ],
+      segmentIndex: 0,
+    },
+    {
+      id: 'cv',
+      auroraClass: 'aurora-cv',
+      label: 'Remote Sensing',
+      title: 'Computer Vision',
+      leadSentence: 'I turn raw images into clean, analysis-ready data',
+      mutedSentence: 'for detection and segmentation tasks.',
+      chips: [
+        'Image Processing',
+        'Segmentation',
+        'Feature Extraction',
+        'Geospatial Imagery',
+        'OpenCV',
+      ],
+      details: [
+        'Automated Overlapping Tiling (256×256, 50% Overlap)',
+        'Otsu Adaptive Thresholding & Shadow Binarization',
+        'Morphological Noise Filtering (Opening / Closing)',
+        'PDS3/PDS4 XML Header Parsing & Geospatial Offsets',
+      ],
+      segmentIndex: 1,
+    },
+    {
+      id: 'graph-math',
+      auroraClass: 'aurora-graph',
+      label: 'Theory & GNNs',
+      title: 'Graph Learning & Math',
+      leadSentence: 'I apply graph neural networks and strong math foundations',
+      mutedSentence: 'to model complex relationships in data.',
+      chips: [
+        'HyperGNNs',
+        'HGNN',
+        'HyperGCN',
+        'HyperGT',
+        'AllSet',
+        'UniGNN',
+        'Spectral Bipartition',
+        'Optimization',
+      ],
+      details: [
+        'Probability, statistics, multivariable calculus, Fourier analysis, and linear algebra.',
+      ],
+      segmentIndex: 2,
+    },
+    {
+      id: 'data-computing',
+      auroraClass: 'aurora-data',
+      label: 'Pipelines',
+      title: 'Data & Scientific Computing',
+      leadSentence: 'I build reproducible data pipelines',
+      mutedSentence: 'that take large, messy datasets to model-ready form.',
+      chips: ['NumPy', 'SciPy', 'Pandas', 'GDAL', 'HDF5', 'SQL', 'Data Pipelines'],
+      details: [
+        'Raw lunar PDS3/PDS4 imagery parsed via GDAL and OpenCV to structured HDF5 tensors',
+        'NumPy/SciPy numerical workflows',
+        'Pandas feature engineering',
+        'MySQL queries',
+      ],
+      segmentIndex: 3,
+    },
+    {
+      id: 'languages-tools',
+      auroraClass: 'aurora-tools',
+      label: 'Stack',
+      title: 'Languages & Tools',
+      leadSentence: 'I write clean, version-controlled research code',
+      mutedSentence: 'and ship experiments quickly.',
+      chips: ['Python', 'C', 'C++', 'R', 'PyTorch', 'TensorFlow', 'Git', 'Jupyter', 'Linux'],
+      details: ['Colab Crash Recovery', 'Reproducible research workflows'],
+      segmentIndex: 4,
+      footnote: toolsGroup.items[toolsGroup.items.length - 1],
+    },
   ];
 
   const chipClass =
-    'inline-flex items-center px-2.5 py-1.5 rounded-md text-xs font-mono text-zinc-300 bg-white/[0.04] border border-white/[0.08]';
+    'inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-mono text-zinc-200 bg-white/[0.045] backdrop-blur-sm border border-white/[0.09]';
+
+  const renderCard = (card: AuroraSkillCard, extraClass = '') => (
+    <div
+      key={card.id}
+      className={`group aurora-card p-6 sm:p-7 flex flex-col gap-5 ${extraClass}`}
+    >
+      {/* Organic Top-Left Aurora Bloom melting smoothly into Pitch Obsidian */}
+      <span aria-hidden="true" className={`aurora-mesh ${card.auroraClass}`} />
+
+      {/* Subtle Corner Geometric Vector Motif (Preserved) */}
+      <SkillCornerMotif
+        variant={card.id}
+        className="pointer-events-none select-none absolute -right-3 bottom-4 w-28 h-28 opacity-20 transition-transform duration-300 group-hover:scale-105 group-hover:-translate-x-1"
+      />
+
+      {/* Top Row: Preserved Custom Geometric Icon + Category Label + Frosted Count Pill */}
+      <div className="relative z-10 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <SkillVectorIcon
+            variant={card.id}
+            className="w-11 h-11 shrink-0 transition-transform duration-200 group-hover:scale-105"
+          />
+          <span className="font-mono text-xs font-medium text-zinc-200/90 tracking-wide truncate">
+            {card.label}
+          </span>
+        </div>
+
+        <span className="inline-flex items-center px-3 py-1 rounded-full border border-white/[0.18] bg-white/[0.04] backdrop-blur-sm text-[11px] font-mono text-zinc-200 whitespace-nowrap shrink-0">
+          {card.chips.length} skills
+        </span>
+      </div>
+
+      {/* Main Two-Tone Display Heading & Outcome Line (Reference Hierarchy) */}
+      <div className="relative z-10 space-y-2.5">
+        <h3 className="font-display text-2xl sm:text-[28px] xl:text-[31px] font-bold text-white tracking-[-0.025em] leading-[1.12]">
+          {card.title}
+        </h3>
+        <p className="text-[14.5px] sm:text-[15px] leading-[1.58] max-w-[46ch]">
+          <span className="text-zinc-100 font-medium">{card.leadSentence} </span>
+          <span className="text-zinc-400">{card.mutedSentence}</span>
+        </p>
+      </div>
+
+      {/* Frosted Skill Chips */}
+      <div className="relative z-10 flex flex-wrap gap-2">
+        {card.chips.map((chip) => (
+          <span key={chip} className={chipClass}>
+            {chip}
+          </span>
+        ))}
+      </div>
+
+      {/* Frosted Collapsible Technical Details Toggle + Optional Footnote */}
+      <div className="relative z-10 mt-auto space-y-3">
+        <TechnicalDetailsToggle
+          id={card.id}
+          isOpen={Boolean(expandedCards[card.id])}
+          onToggle={() => toggleCard(card.id)}
+          items={card.details}
+        />
+
+        {card.footnote && (
+          <p className="text-xs text-zinc-500 leading-relaxed flex items-start gap-2">
+            <Code2 className="w-3.5 h-3.5 text-zinc-500 mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{card.footnote}</span>
+          </p>
+        )}
+
+        {/* Signature Minimal Bottom Segment Track */}
+        <SegmentBar activeIndex={card.segmentIndex} />
+      </div>
+    </div>
+  );
 
   return (
     <section
@@ -191,179 +314,18 @@ export function CapabilitiesSection({ onSelectSkill }: CapabilitiesSectionProps)
           </div>
         </Reveal>
 
-        {/* Bento Grid (Top-aligned so expanded cards expand independently) */}
+        {/* Top-Aligned Aurora Bento Grid (3 + 2 so every card glows individually and expands independently) */}
         <Reveal delay={70} variant="scale">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 items-start">
-            {/* Card 1: Machine Learning & GenAI */}
-            <div className="group relative overflow-hidden obsidian-card obsidian-card-interactive p-6 flex flex-col gap-4">
-              <BrainCircuit
-                aria-hidden="true"
-                className="pointer-events-none select-none absolute -right-4 top-6 w-28 h-28 text-white/[0.03] transition-transform duration-300 group-hover:scale-105"
-                strokeWidth={1.25}
-              />
-              <div className="relative z-10 flex items-center gap-3.5">
-                <span
-                  className={`inline-flex items-center justify-center w-10 h-10 rounded-xl border shrink-0 ${getCategoryIconBox('indigo')}`}
-                >
-                  <BrainCircuit className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <h3 className="font-display text-lg font-semibold text-white tracking-tight">
-                  Machine Learning &amp; GenAI
-                </h3>
-              </div>
-              <p className="relative z-10 text-sm text-zinc-300 leading-relaxed font-normal">
-                I build and evaluate deep learning and generative models that turn complex data into reliable predictions.
-              </p>
-              <div className="relative z-10 flex flex-wrap gap-2">
-                {mlChips.map((chip) => (
-                  <span key={chip} className={chipClass}>
-                    {chip}
-                  </span>
-                ))}
-              </div>
-              <TechnicalDetailsToggle
-                id="ml-genai"
-                isOpen={Boolean(expandedCards['ml-genai'])}
-                onToggle={() => toggleCard('ml-genai')}
-                items={mlDetails}
-              />
+          <div className="space-y-4 sm:space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 items-start">
+              {renderCard(cards[0])}
+              {renderCard(cards[1])}
+              {renderCard(cards[2], 'md:col-span-2 lg:col-span-1')}
             </div>
 
-            {/* Card 2: Computer Vision */}
-            <div className="group relative overflow-hidden obsidian-card obsidian-card-interactive p-6 flex flex-col gap-4">
-              <ScanEye
-                aria-hidden="true"
-                className="pointer-events-none select-none absolute -right-4 top-6 w-28 h-28 text-white/[0.03] transition-transform duration-300 group-hover:scale-105"
-                strokeWidth={1.25}
-              />
-              <div className="relative z-10 flex items-center gap-3.5">
-                <span
-                  className={`inline-flex items-center justify-center w-10 h-10 rounded-xl border shrink-0 ${getCategoryIconBox('amber')}`}
-                >
-                  <ScanEye className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <h3 className="font-display text-lg font-semibold text-white tracking-tight">
-                  Computer Vision
-                </h3>
-              </div>
-              <p className="relative z-10 text-sm text-zinc-300 leading-relaxed font-normal">
-                I turn raw images into clean, analysis-ready data for detection and segmentation tasks.
-              </p>
-              <div className="relative z-10 flex flex-wrap gap-2">
-                {cvChips.map((chip) => (
-                  <span key={chip} className={chipClass}>
-                    {chip}
-                  </span>
-                ))}
-              </div>
-              <TechnicalDetailsToggle
-                id="cv"
-                isOpen={Boolean(expandedCards['cv'])}
-                onToggle={() => toggleCard('cv')}
-                items={cvDetails}
-              />
-            </div>
-
-            {/* Card 3: Graph Learning & Math */}
-            <div className="group relative overflow-hidden obsidian-card obsidian-card-interactive p-6 md:col-span-2 lg:col-span-1 flex flex-col gap-4">
-              <Network
-                aria-hidden="true"
-                className="pointer-events-none select-none absolute -right-4 top-6 w-28 h-28 text-white/[0.03] transition-transform duration-300 group-hover:scale-105"
-                strokeWidth={1.25}
-              />
-              <div className="relative z-10 flex items-center gap-3.5">
-                <span
-                  className={`inline-flex items-center justify-center w-10 h-10 rounded-xl border shrink-0 ${getCategoryIconBox('slate')}`}
-                >
-                  <Network className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <h3 className="font-display text-lg font-semibold text-white tracking-tight">
-                  Graph Learning &amp; Math
-                </h3>
-              </div>
-              <p className="relative z-10 text-sm text-zinc-300 leading-relaxed font-normal">
-                I apply graph neural networks and strong math foundations to model complex relationships in data.
-              </p>
-              <div className="relative z-10 flex flex-wrap gap-2">
-                {graphChips.map((chip) => (
-                  <span key={chip} className={chipClass}>
-                    {chip}
-                  </span>
-                ))}
-              </div>
-              <TechnicalDetailsToggle
-                id="graph-math"
-                isOpen={Boolean(expandedCards['graph-math'])}
-                onToggle={() => toggleCard('graph-math')}
-                items={graphDetails}
-              />
-            </div>
-
-            {/* Bottom Wide Split Bento Card: Data & Scientific Computing | Languages & Tools */}
-            <div className="obsidian-card md:col-span-2 lg:col-span-3 p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-0 lg:divide-x lg:divide-white/[0.07] lg:items-start">
-              {/* Left Half: Data & Scientific Computing */}
-              <div className="lg:pr-8 flex flex-col gap-4">
-                <div className="flex items-center gap-3.5">
-                  <span
-                    className={`inline-flex items-center justify-center w-10 h-10 rounded-xl border shrink-0 ${getCategoryIconBox('emerald')}`}
-                  >
-                    <Database className="w-5 h-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="font-display text-lg font-semibold text-white tracking-tight">
-                    Data &amp; Scientific Computing
-                  </h3>
-                </div>
-                <p className="text-sm text-zinc-300 leading-relaxed font-normal">
-                  I build reproducible data pipelines that take large, messy datasets to model-ready form.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {dataChips.map((chip) => (
-                    <span key={chip} className={chipClass}>
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-                <TechnicalDetailsToggle
-                  id="data-computing"
-                  isOpen={Boolean(expandedCards['data-computing'])}
-                  onToggle={() => toggleCard('data-computing')}
-                  items={dataDetails}
-                />
-              </div>
-
-              {/* Right Half: Languages & Tools */}
-              <div className="pt-6 border-t border-white/[0.07] lg:pt-0 lg:border-t-0 lg:pl-8 flex flex-col gap-4">
-                <div className="flex items-center gap-3.5">
-                  <span
-                    className={`inline-flex items-center justify-center w-10 h-10 rounded-xl border shrink-0 ${getCategoryIconBox('rose')}`}
-                  >
-                    <Terminal className="w-5 h-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="font-display text-lg font-semibold text-white tracking-tight">
-                    Languages &amp; Tools
-                  </h3>
-                </div>
-                <p className="text-sm text-zinc-300 leading-relaxed font-normal">
-                  I write clean, version-controlled research code and ship experiments quickly.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {toolsChips.map((chip) => (
-                    <span key={chip} className={chipClass}>
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-                <TechnicalDetailsToggle
-                  id="languages-tools"
-                  isOpen={Boolean(expandedCards['languages-tools'])}
-                  onToggle={() => toggleCard('languages-tools')}
-                  items={toolsDetails}
-                />
-                <p className="text-xs text-zinc-500 leading-relaxed flex items-start gap-2">
-                  <Code2 className="w-3.5 h-3.5 text-zinc-600 mt-0.5 shrink-0" aria-hidden="true" />
-                  <span>{toolsGroup.items[toolsGroup.items.length - 1]}</span>
-                </p>
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-start">
+              {renderCard(cards[3])}
+              {renderCard(cards[4])}
             </div>
           </div>
         </Reveal>

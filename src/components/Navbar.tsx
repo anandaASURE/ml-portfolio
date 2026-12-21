@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, FileText, Menu, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
-export function Navbar() {
+interface NavbarProps {
+  onNavigate?: (sectionId: string) => void;
+}
+
+export function Navbar({ onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -44,6 +48,12 @@ export function Navbar() {
         {/* Zone 1: Crisp Monogram + Single-Line Wordmark */}
         <a
           href="#top"
+          onClick={(e) => {
+            if (onNavigate) {
+              e.preventDefault();
+              onNavigate('top');
+            }
+          }}
           className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-md"
         >
           <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-white text-[#09090B] font-display text-xs font-extrabold tracking-tight transition-transform duration-150 group-hover:scale-105">
@@ -63,6 +73,12 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate(link.href.replace('#', ''));
+                }
+              }}
               className="whitespace-nowrap shrink-0 py-1 hover:text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               {link.label}
@@ -74,7 +90,13 @@ export function Navbar() {
         <div className="flex items-center gap-2.5 shrink-0">
           <a
             href="#contact"
-            className="hidden sm:inline-flex btn-primary-pill items-center justify-center px-5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 min-h-[40px]"
+            onClick={(e) => {
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('contact');
+              }
+            }}
+            className="hidden sm:inline-flex items-center justify-center px-5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 min-h-[40px] rounded-full bg-white text-[#09090B] border border-white hover:bg-zinc-200 transition-colors"
           >
             Contact Me
           </a>
@@ -99,7 +121,13 @@ export function Navbar() {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={() => setMobileOpen(false)}
+                onClick={(e) => {
+                  setMobileOpen(false);
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate(link.href.replace('#', ''));
+                  }
+                }}
                 className="flex items-center justify-between px-4 py-3 text-[15px] font-medium text-zinc-200 rounded-xl bg-[#141418] border border-white/[0.06] active:bg-white/10 min-h-[48px]"
               >
                 <span>{link.label}</span>
@@ -119,8 +147,14 @@ export function Navbar() {
               </a>
               <a
                 href="#contact"
-                onClick={() => setMobileOpen(false)}
-                className="btn-primary-pill inline-flex items-center justify-center px-4 py-3 text-sm font-semibold min-h-[48px]"
+                onClick={(e) => {
+                  setMobileOpen(false);
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('contact');
+                  }
+                }}
+                className="inline-flex items-center justify-center px-4 py-3 text-sm font-semibold min-h-[48px] rounded-full bg-white text-[#09090B] border border-white hover:bg-zinc-200 transition-colors"
               >
                 Contact Me
               </a>

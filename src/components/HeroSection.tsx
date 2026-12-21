@@ -2,17 +2,14 @@ import { useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
-  BarChart3,
   Check,
+  ChevronDown,
   Copy,
   Download,
   Github,
   Layers,
   Linkedin,
   Mail,
-  Network,
-  ScanEye,
-  Sparkles,
 } from 'lucide-react';
 import {
   MajorSkill,
@@ -20,7 +17,8 @@ import {
   PROFILE,
   publicAsset,
 } from '../data/portfolioData';
-import { getCategoryIconBox, THEME_CLASSES } from '../theme/cardTheme';
+import { THEME_CLASSES } from '../theme/cardTheme';
+import { HighlightVectorBadge } from './GeometricVectorIcons';
 
 interface HeroSectionProps {
   onExploreWork: () => void;
@@ -35,46 +33,21 @@ const INSTITUTE_LOGOS = {
   iitDhanbad: publicAsset('assets/aistudio/image_789647e1.png'),
 };
 
+const AFFILIATION_SKILLS = {
+  iiserTvm: {
+    lead: 'CV',
+    more: ['Thresholding', 'Metadata Prep', 'Image Tiling', 'Dataset Creation'],
+    moreLabel: '+ 4 more skills',
+  },
+  iitDhanbad: {
+    lead: 'GNN',
+    more: ['GCN', 'HyperGNN', 'HyperGCN', 'AllSet', '+5 models', 'Research Mgmt'],
+    moreLabel: '+ 6 more skills',
+  },
+} as const;
+
 function HighlightIcon({ id }: { id: string }) {
-  switch (id) {
-    case 'spec-to-pipeline':
-      return (
-        <span
-          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 ${getCategoryIconBox('amber')}`}
-          aria-hidden="true"
-        >
-          <ScanEye className="w-4 h-4" />
-        </span>
-      );
-    case 'fair-benchmarking':
-      return (
-        <span
-          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 ${getCategoryIconBox('slate')}`}
-          aria-hidden="true"
-        >
-          <BarChart3 className="w-4 h-4" />
-        </span>
-      );
-    case 'uncertainty-refiner':
-      return (
-        <span
-          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 ${getCategoryIconBox('indigo')}`}
-          aria-hidden="true"
-        >
-          <Sparkles className="w-4 h-4" />
-        </span>
-      );
-    case 'hypergnn-survey':
-    default:
-      return (
-        <span
-          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 ${getCategoryIconBox('rose')}`}
-          aria-hidden="true"
-        >
-          <Network className="w-4 h-4" />
-        </span>
-      );
-  }
+  return <HighlightVectorBadge id={id} className="w-10 h-10 shrink-0" />;
 }
 
 export function HeroSection({
@@ -85,6 +58,14 @@ export function HeroSection({
 }: HeroSectionProps) {
   const [copied, setCopied] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [expandedAffiliations, setExpandedAffiliations] = useState({
+    iiser: false,
+    iit: false,
+  });
+
+  const toggleAffiliationSkills = (key: 'iiser' | 'iit') => {
+    setExpandedAffiliations((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const handleCopyEmail = async () => {
     try {
@@ -139,56 +120,130 @@ export function HeroSection({
             </div>
 
             {/* Compact Clickable Institute Tiles on Mobile */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={onSelectIiserTvm}
-                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 text-left cursor-pointer min-h-[52px] transition-colors"
-              >
-                <span className="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                  <img
-                    src={INSTITUTE_LOGOS.iiserTvm}
-                    alt="IISER Thiruvananthapuram"
-                    className="max-h-full w-auto object-contain scale-[1.18]"
-                  />
-                </span>
-                <div className="min-w-0">
-                  <span className="text-xs font-semibold text-white block truncate">IISER TVM</span>
-                  <span className="text-[11px] text-zinc-500 block truncate">ISRO Lunar CV</span>
-                </div>
-              </button>
+            <div className="grid grid-cols-2 gap-2.5 items-start">
+              <div className="flex flex-col justify-between gap-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 transition-colors">
+                <button
+                  type="button"
+                  onClick={onSelectIiserTvm}
+                  className="flex flex-col items-center gap-2 min-w-0 w-full text-center cursor-pointer"
+                >
+                  <span className="w-16 h-16 aspect-square rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                    <img
+                      src={INSTITUTE_LOGOS.iiserTvm}
+                      alt="IISER Thiruvananthapuram"
+                      className="w-full h-full object-contain scale-[1.7]"
+                    />
+                  </span>
+                  <div className="min-w-0 w-full">
+                    <span className="text-xs font-semibold text-white block truncate">IISER TVM</span>
+                    <span className="text-[10.5px] font-mono text-zinc-300 block truncate">CV Pipeline</span>
+                  </div>
+                </button>
 
-              <button
-                type="button"
-                onClick={onSelectIitDhanbad}
-                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 text-left cursor-pointer min-h-[52px] transition-colors"
-              >
-                <span className="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                  <img
-                    src={INSTITUTE_LOGOS.iitDhanbad}
-                    alt="IIT (ISM) Dhanbad"
-                    className="w-7 h-7 object-contain"
-                  />
-                </span>
-                <div className="min-w-0">
-                  <span className="text-xs font-semibold text-white block truncate">IIT Dhanbad</span>
-                  <span className="text-[11px] text-zinc-500 block truncate">HyperGNNs</span>
+                <div className="pt-1.5 border-t border-white/[0.08]">
+                  <button
+                    type="button"
+                    aria-expanded={expandedAffiliations.iiser}
+                    aria-controls="mobile-iiser-skills"
+                    onClick={() => toggleAffiliationSkills('iiser')}
+                    className="w-full flex items-center justify-between gap-1 text-[9.5px] font-mono text-zinc-200 hover:text-white cursor-pointer transition-colors py-0.5"
+                  >
+                    <span className="truncate">
+                      {AFFILIATION_SKILLS.iiserTvm.lead} {AFFILIATION_SKILLS.iiserTvm.moreLabel}
+                    </span>
+                    <ChevronDown
+                      className={`w-3 h-3 shrink-0 text-zinc-400 transition-transform duration-200 ${
+                        expandedAffiliations.iiser ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div
+                    id="mobile-iiser-skills"
+                    className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                      expandedAffiliations.iiser
+                        ? 'grid-rows-[1fr] opacity-100 mt-1.5'
+                        : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="text-[9.5px] leading-[1.45] font-mono text-zinc-300">
+                        {AFFILIATION_SKILLS.iiserTvm.more.join(' · ')}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </button>
+              </div>
+
+              <div className="flex flex-col justify-between gap-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 transition-colors">
+                <button
+                  type="button"
+                  onClick={onSelectIitDhanbad}
+                  className="flex flex-col items-center gap-2 min-w-0 w-full text-center cursor-pointer"
+                >
+                  <span className="w-16 h-16 aspect-square rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                    <img
+                      src={INSTITUTE_LOGOS.iitDhanbad}
+                      alt="IIT (ISM) Dhanbad"
+                      className="w-full h-full object-contain"
+                    />
+                  </span>
+                  <div className="min-w-0 w-full">
+                    <span className="text-xs font-semibold text-white block truncate">IIT Dhanbad</span>
+                    <span className="text-[10px] font-mono text-zinc-300 block leading-tight">Deep Learning Internship</span>
+                  </div>
+                </button>
+
+                <div className="pt-1.5 border-t border-white/[0.08]">
+                  <button
+                    type="button"
+                    aria-expanded={expandedAffiliations.iit}
+                    aria-controls="mobile-iit-skills"
+                    onClick={() => toggleAffiliationSkills('iit')}
+                    className="w-full flex items-center justify-between gap-1 text-[9.5px] font-mono text-zinc-200 hover:text-white cursor-pointer transition-colors py-0.5"
+                  >
+                    <span className="truncate">
+                      {AFFILIATION_SKILLS.iitDhanbad.lead} {AFFILIATION_SKILLS.iitDhanbad.moreLabel}
+                    </span>
+                    <ChevronDown
+                      className={`w-3 h-3 shrink-0 text-zinc-400 transition-transform duration-200 ${
+                        expandedAffiliations.iit ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div
+                    id="mobile-iit-skills"
+                    className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                      expandedAffiliations.iit
+                        ? 'grid-rows-[1fr] opacity-100 mt-1.5'
+                        : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="text-[9.5px] leading-[1.45] font-mono text-zinc-300">
+                        {AFFILIATION_SKILLS.iitDhanbad.more.join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <button
               type="button"
               onClick={onOpenQuickProjects}
-              className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-left cursor-pointer min-h-[44px] transition-colors"
+              className="btn-quick-green-pill w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left cursor-pointer min-h-[46px]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <Layers className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
-                <span className="text-xs font-medium text-zinc-200 truncate">
+                <span className="w-6 h-6 rounded-full bg-zinc-200/90 text-[#09090B] flex items-center justify-center shrink-0">
+                  <Layers className="w-3.5 h-3.5" strokeWidth={2.4} aria-hidden="true" />
+                </span>
+                <span className="text-xs font-semibold text-white truncate">
                   Quick Projects Overview (3)
                 </span>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" aria-hidden="true" />
+              <ArrowUpRight className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
             </button>
           </div>
 
@@ -224,52 +279,103 @@ export function HeroSection({
                   {PROFILE.targetRoles.join(' · ')}
                 </p>
                 <p className="text-xs sm:text-[13px] text-zinc-500">
-                  Also open to ML Engineering and Scientific Computing.
+                  Also open to Applied Scientist &amp; Scientific Computing roles (intern or full-time).
                 </p>
               </div>
             </div>
 
-            {/* Reorganized Sleek Action Buttons */}
+            {/* Reorganized Sleek Action Buttons (Expanding Pill + Fixed Circular Visual) */}
             <div className="pt-1 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 sm:gap-4">
+                {/* Special Primary Pill: Solid #2605ff Expanding Pill + Fixed Circular Bold ArrowUpRight Icon */}
                 <button
                   type="button"
                   onClick={onExploreWork}
-                  className="btn-primary-pill inline-flex items-center justify-center gap-2 px-7 py-3.5 text-[15px] font-semibold min-h-[48px] whitespace-nowrap cursor-pointer"
+                  className="group relative inline-flex items-center gap-3.5 pl-2 pr-5 py-2 min-h-[60px] text-left cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c66ff]"
                 >
-                  <span>View Projects</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-[#2605ff] border-[1.5px] border-white/25 shadow-[0_12px_28px_-10px_rgba(38,5,255,0.75)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-[1.06] group-hover:scale-y-[1.1] group-active:scale-[0.99]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="relative z-10 w-11 h-11 rounded-full bg-[#160399] ring-2 ring-white/30 flex items-center justify-center shrink-0 overflow-hidden shadow-md"
+                  >
+                    <ArrowUpRight
+                      className="w-5 h-5 text-white"
+                      strokeWidth={3}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="relative z-10 flex flex-col leading-tight pr-1">
+                    <span className="font-display text-[15.5px] font-bold text-white tracking-tight whitespace-nowrap">
+                      View Projects
+                    </span>
+                    <span className="text-[11px] font-mono text-blue-100/90 whitespace-nowrap mt-0.5">
+                      3 Research Systems
+                    </span>
+                  </span>
+                  <ArrowRight
+                    className="relative z-10 w-4 h-4 text-white/95 ml-auto shrink-0 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </button>
 
-                <div className="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3">
-                  <a
-                    href={PROFILE.resumePdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-outline-pill inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-medium min-h-[48px] whitespace-nowrap"
-                  >
-                    <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Download CV</span>
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="btn-outline-pill inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 text-sm sm:text-[15px] font-medium min-h-[48px] whitespace-nowrap cursor-pointer sm:hidden"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
-                        <span>Copied</span>
-                      </>
+                {/* Special Secondary Pill: White Expanding Pill + Fixed Circular Portrait */}
+                <a
+                  href={PROFILE.resumePdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative inline-flex items-center gap-3.5 pl-2 pr-5 py-2 min-h-[60px] text-left rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-gradient-to-r from-[#FFFFFF] via-[#F8FAFC] to-[#E2E8F0] border-[1.5px] border-white shadow-[0_12px_28px_-12px_rgba(0,0,0,0.68)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-[1.06] group-hover:scale-y-[1.1] group-active:scale-[0.99]"
+                  />
+                  <span className="relative z-10 w-11 h-11 rounded-full bg-zinc-900 ring-2 ring-zinc-900/15 overflow-hidden shrink-0 shadow-md flex items-center justify-center">
+                    {!imgError ? (
+                      <img
+                        src={PROFILE.portraitUrl}
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-top"
+                      />
                     ) : (
-                      <>
-                        <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>Copy Email</span>
-                      </>
+                      <span className="font-display text-xs font-bold text-white">AJ</span>
                     )}
-                  </button>
-                </div>
+                  </span>
+                  <span className="relative z-10 flex flex-col leading-tight pr-1">
+                    <span className="font-display text-[15.5px] font-bold text-[#09090B] tracking-tight whitespace-nowrap">
+                      Download CV
+                    </span>
+                    <span className="text-[11px] font-mono text-zinc-600 whitespace-nowrap mt-0.5">
+                      Resume · PDF
+                    </span>
+                  </span>
+                  <Download
+                    className="relative z-10 w-4 h-4 text-zinc-800 ml-auto shrink-0 transition-transform duration-200 group-hover:translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="btn-outline-pill inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium min-h-[48px] whitespace-nowrap cursor-pointer sm:hidden"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-4 h-4 text-blue-700 shrink-0" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Copy Email</span>
+                    </>
+                  )}
+                </button>
 
                 {/* Desktop Minimal Icon Actions (matching reference button rhythm) */}
                 <div className="flex items-center justify-center sm:justify-start gap-2 pt-1 sm:pt-0 sm:pl-1">
@@ -301,7 +407,7 @@ export function HeroSection({
                     className="hidden sm:inline-flex items-center justify-center w-11 h-11 rounded-full border border-transparent hover:border-white/15 hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors cursor-pointer"
                   >
                     {copied ? (
-                      <Check className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+                      <Check className="w-5 h-5 text-blue-400" aria-hidden="true" />
                     ) : (
                       <Mail className="w-5 h-5" aria-hidden="true" />
                     )}
@@ -365,92 +471,164 @@ export function HeroSection({
                   <span className="font-mono">Click to inspect</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={onSelectIiserTvm}
-                    className="group p-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/20 text-left flex flex-col justify-between gap-2.5 cursor-pointer transition-colors"
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[11px] text-amber-300/90">
-                        ISRO Project
-                      </span>
-                      <ArrowUpRight
-                        className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="h-12 w-full rounded-lg bg-white flex items-center justify-center overflow-hidden px-2 py-1">
-                      <img
-                        src={INSTITUTE_LOGOS.iiserTvm}
-                        alt="IISER Thiruvananthapuram institute logo"
-                        className="max-h-full w-auto object-contain scale-[1.2]"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold text-white block leading-tight">
-                        IISER TVM
-                      </span>
-                      <span className="text-[11px] text-zinc-500 block truncate mt-0.5">
-                        MoonKnightCV
-                      </span>
-                    </div>
-                  </button>
+                <div className="grid grid-cols-2 gap-3 items-start">
+                  <div className="p-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.045] border border-white/[0.07] hover:border-white/20 flex flex-col justify-between gap-2.5 transition-colors">
+                    <button
+                      type="button"
+                      onClick={onSelectIiserTvm}
+                      className="group space-y-2.5 text-left cursor-pointer w-full"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-mono text-[11px] font-medium text-zinc-200 leading-tight">
+                          CV Pipeline
+                        </span>
+                        <ArrowUpRight
+                          className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <div className="w-24 h-24 xl:w-28 xl:h-28 aspect-square mx-auto rounded-xl bg-white p-2 flex items-center justify-center overflow-hidden shadow-sm">
+                        <img
+                          src={INSTITUTE_LOGOS.iiserTvm}
+                          alt="IISER Thiruvananthapuram institute logo"
+                          className="w-full h-full object-contain scale-[1.7]"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-xs font-semibold text-white block leading-tight">
+                          IISER TVM
+                        </span>
+                        <span className="text-[11px] text-zinc-500 block truncate mt-0.5">
+                          MoonKnightCV
+                        </span>
+                      </div>
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={onSelectIitDhanbad}
-                    className="group p-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/20 text-left flex flex-col justify-between gap-2.5 cursor-pointer transition-colors"
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[11px] text-indigo-300/90">
-                        Graph Survey
-                      </span>
-                      <ArrowUpRight
-                        className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden="true"
-                      />
+                    <div className="pt-2 border-t border-white/[0.08]">
+                      <button
+                        type="button"
+                        aria-expanded={expandedAffiliations.iiser}
+                        aria-controls="desktop-iiser-skills"
+                        onClick={() => toggleAffiliationSkills('iiser')}
+                        className="w-full flex items-center justify-between gap-1.5 text-[10px] font-mono font-medium text-zinc-200 hover:text-white cursor-pointer transition-colors py-0.5"
+                      >
+                        <span className="truncate">
+                          {AFFILIATION_SKILLS.iiserTvm.lead} {AFFILIATION_SKILLS.iiserTvm.moreLabel}
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 shrink-0 text-zinc-400 transition-transform duration-200 ${
+                            expandedAffiliations.iiser ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <div
+                        id="desktop-iiser-skills"
+                        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                          expandedAffiliations.iiser
+                            ? 'grid-rows-[1fr] opacity-100 mt-1.5'
+                            : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <p className="text-[10px] leading-[1.45] font-mono text-zinc-300">
+                            {AFFILIATION_SKILLS.iiserTvm.more.join(' · ')}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <div className="h-12 w-full rounded-lg bg-white flex items-center justify-center overflow-hidden p-1">
-                      <img
-                        src={INSTITUTE_LOGOS.iitDhanbad}
-                        alt="IIT (ISM) Dhanbad institute logo"
-                        className="h-10 w-10 object-contain"
-                      />
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.045] border border-white/[0.07] hover:border-white/20 flex flex-col justify-between gap-2.5 transition-colors">
+                    <button
+                      type="button"
+                      onClick={onSelectIitDhanbad}
+                      className="group space-y-2.5 text-left cursor-pointer w-full"
+                    >
+                      <div className="flex items-start justify-between gap-1">
+                        <span className="font-mono text-[10.5px] font-medium text-zinc-200 leading-tight">
+                          Deep Learning Internship
+                        </span>
+                        <ArrowUpRight
+                          className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <div className="w-24 h-24 xl:w-28 xl:h-28 aspect-square mx-auto rounded-xl bg-white p-2 flex items-center justify-center overflow-hidden shadow-sm">
+                        <img
+                          src={INSTITUTE_LOGOS.iitDhanbad}
+                          alt="IIT (ISM) Dhanbad institute logo"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-xs font-semibold text-white block leading-tight">
+                          IIT (ISM) Dhanbad
+                        </span>
+                        <span className="text-[11px] text-zinc-500 block truncate mt-0.5">
+                          HyperGNN Analysis
+                        </span>
+                      </div>
+                    </button>
+
+                    <div className="pt-2 border-t border-white/[0.08]">
+                      <button
+                        type="button"
+                        aria-expanded={expandedAffiliations.iit}
+                        aria-controls="desktop-iit-skills"
+                        onClick={() => toggleAffiliationSkills('iit')}
+                        className="w-full flex items-center justify-between gap-1.5 text-[10px] font-mono font-medium text-zinc-200 hover:text-white cursor-pointer transition-colors py-0.5"
+                      >
+                        <span className="truncate">
+                          {AFFILIATION_SKILLS.iitDhanbad.lead} {AFFILIATION_SKILLS.iitDhanbad.moreLabel}
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 shrink-0 text-zinc-400 transition-transform duration-200 ${
+                            expandedAffiliations.iit ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <div
+                        id="desktop-iit-skills"
+                        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                          expandedAffiliations.iit
+                            ? 'grid-rows-[1fr] opacity-100 mt-1.5'
+                            : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <p className="text-[10px] leading-[1.45] font-mono text-zinc-300">
+                            {AFFILIATION_SKILLS.iitDhanbad.more.join(' · ')}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <span className="text-xs font-semibold text-white block leading-tight">
-                        IIT (ISM) Dhanbad
-                      </span>
-                      <span className="text-[11px] text-zinc-500 block truncate mt-0.5">
-                        HyperGNN Analysis
-                      </span>
-                    </div>
-                  </button>
+                  </div>
                 </div>
               </div>
 
-              {/* Clean Quick Projects Overview Trigger */}
+              {/* Glassmorphic Black-to-Gray Quick Projects Overview Trigger */}
               <button
                 type="button"
                 onClick={onOpenQuickProjects}
-                className="group w-full px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] hover:border-white/25 flex items-center justify-between gap-3 cursor-pointer transition-colors min-h-[50px]"
+                className="group btn-quick-green-pill w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer min-h-[54px]"
               >
                 <div className="flex items-center gap-3 min-w-0 text-left">
-                  <span className="w-8 h-8 rounded-lg bg-white/10 text-white flex items-center justify-center shrink-0">
-                    <Layers className="w-4 h-4" aria-hidden="true" />
+                  <span className="w-8 h-8 rounded-full bg-zinc-200/90 text-[#09090B] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(255,255,255,0.18)]">
+                    <Layers className="w-4 h-4" strokeWidth={2.4} aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <span className="text-sm font-semibold text-white block leading-tight">
                       Quick Projects Overview (3)
                     </span>
-                    <span className="text-[11px] text-zinc-400 block truncate mt-0.5">
+                    <span className="text-[11px] text-zinc-300/85 block truncate mt-0.5">
                       Inspect specs without scrolling
                     </span>
                   </div>
                 </div>
                 <ArrowUpRight
-                  className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="w-4 h-4 text-zinc-300 group-hover:text-white shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
                 />
               </button>

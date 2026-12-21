@@ -142,6 +142,10 @@ export default function App() {
   };
 
   const handleExploreWork = () => {
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      setQuickProjectsOpen(true);
+      return;
+    }
     const el = document.getElementById('projects');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });

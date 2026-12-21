@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
-  Copy,
   Download,
   Github,
   Layers,
@@ -82,13 +81,13 @@ export function HeroSection({
       id="top"
       className={`${THEME_CLASSES.heroSectionBg} border-b border-white/[0.06]`}
     >
-      <div className={`${THEME_CLASSES.container} pt-7 pb-12 sm:pt-14 sm:pb-16 lg:pt-0 lg:pb-0`}>
+      <div className={`${THEME_CLASSES.container} pt-6 pb-10 sm:pt-10 sm:pb-14 lg:pt-0 lg:pb-0`}>
         {/* Desktop viewport-fitted opening frame (mobile keeps natural flow) */}
         <div className="lg:min-h-[calc(100svh-74px)] lg:flex lg:items-center lg:py-4 xl:py-6">
-          {/* Main Hero Split: Dedicated Mobile Order + Balanced Desktop Split */}
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-stretch lg:items-center">
-          {/* Mobile-Only Compact Face Card (Immediate identity above the fold) */}
-          <div className="lg:hidden obsidian-card p-4 space-y-3.5">
+          {/* Main Hero Split: Mobile shows trimmed text first then glassmorphic profile card; desktop unchanged */}
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 lg:gap-10 xl:gap-12 items-stretch lg:items-center">
+          {/* Mobile-Only Glassmorphic Profile Card (sits BELOW starting text on mobile) */}
+          <div className="order-2 lg:hidden mobile-glass-card p-4 space-y-3">
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="relative w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] rounded-2xl overflow-hidden border border-white/15 bg-zinc-900 shrink-0">
                 {!imgError ? (
@@ -121,9 +120,9 @@ export function HeroSection({
               </div>
             </div>
 
-            {/* Compact Clickable Institute Tiles on Mobile */}
+            {/* Compact Clickable Institute Tiles on Mobile (Frosted Glass) */}
             <div className="grid grid-cols-2 gap-2.5 items-start">
-              <div className="flex flex-col justify-between gap-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 transition-colors">
+              <div className="mobile-glass-tile flex flex-col justify-between gap-2 p-2.5 transition-colors">
                 <button
                   type="button"
                   onClick={onSelectIiserTvm}
@@ -177,7 +176,7 @@ export function HeroSection({
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between gap-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-white/20 transition-colors">
+              <div className="mobile-glass-tile flex flex-col justify-between gap-2 p-2.5 transition-colors">
                 <button
                   type="button"
                   onClick={onSelectIitDhanbad}
@@ -249,51 +248,64 @@ export function HeroSection({
             </button>
           </div>
 
-          {/* Left Column: High-Contrast Two-Tone Headline, Summary & Reorganized Buttons */}
-          <div className="lg:col-span-7 flex flex-col justify-center gap-6 sm:gap-7 lg:gap-5 xl:gap-6">
-            <div className="space-y-4 sm:space-y-5 lg:space-y-3.5 xl:space-y-4">
-              {/* Quiet unboxed eyebrow line (no pulsing decorative dots) */}
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-[13px] font-medium text-zinc-400">
-                <span className="text-zinc-200">BS-MS Data Science (Year 3)</span>
+          {/* Left Column: Trimmed Atmospheric Mobile Intro / Full Desktop Copy */}
+          <div className="order-1 lg:order-none lg:col-span-7 flex flex-col justify-center gap-4 sm:gap-5 lg:gap-5 xl:gap-6">
+            <div className="space-y-2.5 sm:space-y-3 lg:space-y-3.5 xl:space-y-4">
+              {/* Quiet unboxed eyebrow line (trimmed on mobile, full on desktop) */}
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] sm:text-[13px] font-medium text-zinc-400">
+                <span className="text-zinc-200">BS-MS Data Science</span>
+                <span className="hidden lg:inline text-zinc-200">(Year 3)</span>
                 <span aria-hidden="true" className="text-zinc-600">·</span>
-                <span>IISER Thiruvananthapuram</span>
-                <span aria-hidden="true" className="text-zinc-600 hidden sm:inline">·</span>
-                <span className="font-mono text-zinc-400 tabular-nums hidden sm:inline">
+                <span className="lg:hidden">IISER TVM</span>
+                <span className="hidden lg:inline">IISER Thiruvananthapuram</span>
+                <span aria-hidden="true" className="text-zinc-600 hidden lg:inline">·</span>
+                <span className="font-mono text-zinc-400 tabular-nums hidden lg:inline">
                   CGPA {PROFILE.cgpa}
                 </span>
               </div>
 
-              {/* Bold Two-Tone Headline (matches sleek dark theme hierarchy) */}
-              <h1 className="font-display font-bold tracking-[-0.03em] text-[clamp(2.25rem,4.5vw,4.25rem)] lg:text-[clamp(2.35rem,3.6vw,3.65rem)] leading-[1.06] lg:leading-[1.05] [text-wrap:balance]">
+              {/* Mobile-Only Compact Two-Tone Headline */}
+              <h1 className="lg:hidden font-display font-bold tracking-[-0.035em] text-[clamp(2.2rem,9vw,3rem)] leading-[1.03] [text-wrap:balance]">
+                <span className="text-white block">ML, Vision &amp;</span>
+                <span className="text-zinc-500 block">Graph Learning.</span>
+              </h1>
+
+              {/* Desktop Full Two-Tone Headline (Unchanged) */}
+              <h1 className="hidden lg:block font-display font-bold tracking-[-0.03em] lg:text-[clamp(2.35rem,3.6vw,3.65rem)] lg:leading-[1.05] [text-wrap:balance]">
                 <span className="text-white block">Generative models, computer vision</span>
                 <span className="text-zinc-500 block">&amp; graph learning, built to be reproducible.</span>
               </h1>
 
-              {/* Plain, Honest Researcher Summary */}
-              <p className="text-[15px] sm:text-[17px] lg:text-[15.5px] xl:text-[16.5px] leading-[1.7] lg:leading-[1.6] text-zinc-400 max-w-[60ch]">
+              {/* Mobile-Only Concise Subtitle */}
+              <p className="lg:hidden text-[13.5px] leading-snug text-zinc-400 max-w-[36ch]">
+                Reproducible research systems — lunar CV, diffusion &amp; HyperGNNs.
+              </p>
+
+              {/* Desktop Plain, Honest Researcher Summary (Unchanged) */}
+              <p className="hidden lg:block lg:text-[15.5px] xl:text-[16.5px] lg:leading-[1.6] text-zinc-400 max-w-[60ch]">
                 {PROFILE.summary}
               </p>
 
-              {/* Plainly Stated Target Roles */}
-              <div className="pt-1 lg:pt-0.5 space-y-1.5 lg:space-y-1 max-w-[60ch]">
-                <p className="text-[13px] sm:text-sm lg:text-[13.5px] text-zinc-300 leading-relaxed lg:leading-snug">
+              {/* Desktop Plainly Stated Target Roles (Unchanged, skipped on mobile initial screen) */}
+              <div className="hidden lg:block pt-0.5 space-y-1 max-w-[60ch]">
+                <p className="text-[13.5px] text-zinc-300 leading-snug">
                   <span className="text-zinc-500 font-mono text-xs mr-2">Target roles</span>
                   {PROFILE.targetRoles.join(' · ')}
                 </p>
-                <p className="text-xs sm:text-[13px] lg:text-[12.5px] text-zinc-500">
+                <p className="text-[12.5px] text-zinc-500">
                   Also open to Applied Scientist &amp; Scientific Computing roles (intern or full-time).
                 </p>
               </div>
             </div>
 
-            {/* Reorganized Sleek Action Buttons (Expanding Pill + Fixed Circular Visual) */}
-            <div className="pt-1 lg:pt-0 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 sm:gap-4 lg:gap-3.5">
+            {/* Action Buttons: Compact side-by-side pills on mobile, unchanged expanding pills on desktop */}
+            <div className="pt-1 lg:pt-0 space-y-2.5 lg:space-y-4">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3.5 lg:gap-3.5">
                 {/* Special Primary Pill: Solid #2605ff Expanding Pill + Fixed Circular Bold ArrowUpRight Icon */}
                 <button
                   type="button"
                   onClick={onExploreWork}
-                  className="group relative inline-flex items-center gap-3.5 pl-2 pr-5 py-2 min-h-[60px] lg:min-h-[54px] text-left cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c66ff]"
+                  className="group relative inline-flex items-center gap-2 lg:gap-3.5 pl-1.5 pr-3 lg:pl-2 lg:pr-5 py-1.5 lg:py-2 min-h-[50px] lg:min-h-[54px] text-left cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c66ff]"
                 >
                   <span
                     aria-hidden="true"
@@ -301,24 +313,24 @@ export function HeroSection({
                   />
                   <span
                     aria-hidden="true"
-                    className="relative z-10 w-11 h-11 rounded-full bg-[#160399] ring-2 ring-white/30 flex items-center justify-center shrink-0 overflow-hidden shadow-md"
+                    className="relative z-10 w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-[#160399] ring-2 ring-white/30 flex items-center justify-center shrink-0 overflow-hidden shadow-md"
                   >
                     <ArrowUpRight
-                      className="w-5 h-5 text-white"
+                      className="w-4 h-4 lg:w-5 lg:h-5 text-white"
                       strokeWidth={3}
                       aria-hidden="true"
                     />
                   </span>
-                  <span className="relative z-10 flex flex-col leading-tight pr-1">
-                    <span className="font-display text-[15.5px] font-bold text-white tracking-tight whitespace-nowrap">
+                  <span className="relative z-10 flex flex-col leading-tight pr-0.5 lg:pr-1 min-w-0">
+                    <span className="font-display text-[13px] lg:text-[15.5px] font-bold text-white tracking-tight whitespace-nowrap truncate">
                       View Projects
                     </span>
-                    <span className="text-[11px] font-mono text-blue-100/90 whitespace-nowrap mt-0.5">
-                      3 Research Systems
+                    <span className="text-[9.5px] lg:text-[11px] font-mono text-blue-100/90 whitespace-nowrap mt-0.5">
+                      3 Systems
                     </span>
                   </span>
                   <ArrowRight
-                    className="relative z-10 w-4 h-4 text-white/95 ml-auto shrink-0 transition-transform duration-200 group-hover:translate-x-1"
+                    className="hidden lg:block relative z-10 w-4 h-4 text-white/95 ml-auto shrink-0 transition-transform duration-200 group-hover:translate-x-1"
                     aria-hidden="true"
                   />
                 </button>
@@ -328,13 +340,13 @@ export function HeroSection({
                   href={PROFILE.resumePdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative inline-flex items-center gap-3.5 pl-2 pr-5 py-2 min-h-[60px] lg:min-h-[54px] text-left rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  className="group relative inline-flex items-center gap-2 lg:gap-3.5 pl-1.5 pr-3 lg:pl-2 lg:pr-5 py-1.5 lg:py-2 min-h-[50px] lg:min-h-[54px] text-left rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
                   <span
                     aria-hidden="true"
                     className="absolute inset-0 rounded-full bg-gradient-to-r from-[#FFFFFF] via-[#F8FAFC] to-[#E2E8F0] border-[1.5px] border-white shadow-[0_12px_28px_-12px_rgba(0,0,0,0.68)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-[1.06] group-hover:scale-y-[1.1] group-active:scale-[0.99]"
                   />
-                  <span className="relative z-10 w-11 h-11 rounded-full bg-zinc-900 ring-2 ring-zinc-900/15 overflow-hidden shrink-0 shadow-md flex items-center justify-center">
+                  <span className="relative z-10 w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-zinc-900 ring-2 ring-zinc-900/15 overflow-hidden shrink-0 shadow-md flex items-center justify-center">
                     {!imgError ? (
                       <img
                         src={PROFILE.portraitUrl}
@@ -347,49 +359,31 @@ export function HeroSection({
                       <span className="font-display text-xs font-bold text-white">AJ</span>
                     )}
                   </span>
-                  <span className="relative z-10 flex flex-col leading-tight pr-1">
-                    <span className="font-display text-[15.5px] font-bold text-[#09090B] tracking-tight whitespace-nowrap">
+                  <span className="relative z-10 flex flex-col leading-tight pr-0.5 lg:pr-1 min-w-0">
+                    <span className="font-display text-[13px] lg:text-[15.5px] font-bold text-[#09090B] tracking-tight whitespace-nowrap truncate">
                       Download CV
                     </span>
-                    <span className="text-[11px] font-mono text-zinc-600 whitespace-nowrap mt-0.5">
+                    <span className="text-[9.5px] lg:text-[11px] font-mono text-zinc-600 whitespace-nowrap mt-0.5">
                       Resume · PDF
                     </span>
                   </span>
                   <Download
-                    className="relative z-10 w-4 h-4 text-zinc-800 ml-auto shrink-0 transition-transform duration-200 group-hover:translate-y-0.5"
+                    className="hidden lg:block relative z-10 w-4 h-4 text-zinc-800 ml-auto shrink-0 transition-transform duration-200 group-hover:translate-y-0.5"
                     aria-hidden="true"
                   />
                 </a>
 
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="btn-outline-pill inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium min-h-[48px] whitespace-nowrap cursor-pointer sm:hidden"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-4 h-4 text-blue-700 shrink-0" aria-hidden="true" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Copy Email</span>
-                    </>
-                  )}
-                </button>
-
-                {/* Desktop Minimal Icon Actions (matching reference button rhythm) */}
-                <div className="flex items-center justify-center sm:justify-start gap-2 pt-1 sm:pt-0 sm:pl-1">
+                {/* Minimal Icon Actions (frosted obsidian circle style on mobile, quiet on desktop) */}
+                <div className="col-span-2 sm:col-span-1 flex items-center justify-start gap-2 pt-0.5 sm:pt-0 sm:pl-1">
                   <a
                     href={PROFILE.github}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub profile"
                     title="GitHub (@anandaASURE)"
-                    className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-transparent hover:border-white/15 hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors"
+                    className="inline-flex items-center justify-center w-9 h-9 lg:w-11 lg:h-11 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md lg:backdrop-blur-none lg:bg-transparent lg:border-transparent hover:border-white/25 hover:bg-white/[0.12] lg:hover:bg-white/[0.05] text-zinc-200 lg:text-zinc-400 hover:text-white transition-colors"
                   >
-                    <Github className="w-5 h-5" aria-hidden="true" />
+                    <Github className="w-4 h-4 lg:w-5 lg:h-5" aria-hidden="true" />
                   </a>
                   <a
                     href={PROFILE.linkedin}
@@ -397,23 +391,26 @@ export function HeroSection({
                     rel="noopener noreferrer"
                     aria-label="LinkedIn profile"
                     title="LinkedIn"
-                    className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-transparent hover:border-white/15 hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors"
+                    className="inline-flex items-center justify-center w-9 h-9 lg:w-11 lg:h-11 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md lg:backdrop-blur-none lg:bg-transparent lg:border-transparent hover:border-white/25 hover:bg-white/[0.12] lg:hover:bg-white/[0.05] text-zinc-200 lg:text-zinc-400 hover:text-white transition-colors"
                   >
-                    <Linkedin className="w-5 h-5" aria-hidden="true" />
+                    <Linkedin className="w-4 h-4 lg:w-5 lg:h-5" aria-hidden="true" />
                   </a>
                   <button
                     type="button"
                     onClick={handleCopyEmail}
                     aria-label="Copy email address"
                     title={copied ? 'Email copied!' : `Copy ${PROFILE.email}`}
-                    className="hidden sm:inline-flex items-center justify-center w-11 h-11 rounded-full border border-transparent hover:border-white/15 hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center w-9 h-9 lg:w-11 lg:h-11 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md lg:backdrop-blur-none lg:bg-transparent lg:border-transparent hover:border-white/25 hover:bg-white/[0.12] lg:hover:bg-white/[0.05] text-zinc-200 lg:text-zinc-400 hover:text-white transition-colors cursor-pointer"
                   >
                     {copied ? (
-                      <Check className="w-5 h-5 text-blue-400" aria-hidden="true" />
+                      <Check className="w-4 h-4 lg:w-5 lg:h-5 text-zinc-200 lg:text-blue-400" aria-hidden="true" />
                     ) : (
-                      <Mail className="w-5 h-5" aria-hidden="true" />
+                      <Mail className="w-4 h-4 lg:w-5 lg:h-5" aria-hidden="true" />
                     )}
                   </button>
+                  <span className="lg:hidden text-[11px] font-mono text-zinc-400 pl-1 truncate">
+                    {copied ? 'Email copied' : PROFILE.email}
+                  </span>
                   <span className="hidden xl:inline text-xs font-mono text-zinc-500 pl-1">
                     {copied ? 'Copied email' : PROFILE.email}
                   </span>
@@ -422,9 +419,9 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* Desktop Right Column: Sleek Face Card (Preserved with Dark Obsidian Aesthetic) */}
+          {/* Desktop Right Column: Sleek Face Card (Extrapolated Smoked Glassmorphic Effect) */}
           <div className="hidden lg:flex lg:col-span-5">
-            <div className="obsidian-card w-full p-5 xl:p-5 flex flex-col justify-between gap-3.5">
+            <div className="glass-profile-card w-full p-5 xl:p-5 flex flex-col justify-between gap-3.5">
               {/* Top Meta Strip */}
               <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-white/[0.07]">
                 <span className="text-xs font-medium text-zinc-400">
@@ -474,7 +471,7 @@ export function HeroSection({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 items-start">
-                  <div className="p-2.5 rounded-xl bg-white/[0.025] hover:bg-white/[0.045] border border-white/[0.07] hover:border-white/20 flex flex-col justify-between gap-2 transition-colors">
+                  <div className="glass-tile p-2.5 flex flex-col justify-between gap-2 transition-colors hover:border-white/25">
                     <button
                       type="button"
                       onClick={onSelectIiserTvm}
@@ -541,7 +538,7 @@ export function HeroSection({
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-white/[0.025] hover:bg-white/[0.045] border border-white/[0.07] hover:border-white/20 flex flex-col justify-between gap-2 transition-colors">
+                  <div className="glass-tile p-2.5 flex flex-col justify-between gap-2 transition-colors hover:border-white/25">
                     <button
                       type="button"
                       onClick={onSelectIitDhanbad}
@@ -646,11 +643,11 @@ export function HeroSection({
             <span className="font-mono">Swipe →</span>
           </div>
 
-          <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3.5 pb-1 -mx-5 px-5 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+          <div className="flex overflow-x-auto no-scrollbar smooth-horizontal-scroll snap-x snap-mandatory gap-3.5 pb-2 -mx-5 px-5 scroll-px-5 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
             {OUTCOME_HIGHLIGHTS.map((item) => (
               <div
                 key={item.id}
-                className="obsidian-card obsidian-card-interactive w-[78vw] max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none p-5 flex flex-col justify-between gap-3"
+                className="obsidian-card obsidian-card-interactive w-[82vw] max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none p-5 flex flex-col justify-between gap-3"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -668,6 +665,8 @@ export function HeroSection({
                 </p>
               </div>
             ))}
+            {/* Trailing padding spacer for mobile snap strip */}
+            <div aria-hidden="true" className="w-1 shrink-0 sm:hidden" />
           </div>
         </div>
       </div>

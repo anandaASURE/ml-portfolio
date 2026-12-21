@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, FileText, Menu, X } from 'lucide-react';
+import { ArrowUpRight, FileText, MoreVertical, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 interface NavbarProps {
@@ -9,6 +9,7 @@ interface NavbarProps {
 export function Navbar({ onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
     let rafId = 0;
@@ -18,6 +19,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const next = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
       setScrollProgress(next);
+      setIsScrolled(scrollTop > 36);
       rafId = 0;
     };
 
@@ -42,10 +44,18 @@ export function Navbar({ onNavigate }: NavbarProps) {
     { label: 'Experience', href: '#experience' },
   ];
 
+  const hideMobileChrome = isScrolled && !mobileOpen;
+
   return (
-    <header className="sticky top-0 z-40 bg-[#09090B]/85 backdrop-blur-md border-b border-white/[0.06]">
+    <header
+      className={`sticky top-0 z-40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] md:bg-[#09090B]/85 md:backdrop-blur-md md:border-b md:border-white/[0.06] md:pointer-events-auto ${
+        hideMobileChrome
+          ? 'max-md:bg-transparent max-md:border-b max-md:border-transparent max-md:backdrop-blur-none max-md:pointer-events-none'
+          : 'max-md:bg-[#0e0e12]/60 max-md:backdrop-blur-xl max-md:border-b max-md:border-white/[0.1] max-md:shadow-[inset_0_-1px_0_rgba(255,255,255,0.04)]'
+      }`}
+    >
       <div className="w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 h-16 lg:h-[72px] flex items-center justify-between gap-8">
-        {/* Zone 1: Crisp Monogram + Single-Line Wordmark */}
+        {/* Zone 1: Crisp Monogram + Single-Line Wordmark (swipes away left on mobile scroll) */}
         <a
           href="#top"
           onClick={(e) => {
@@ -54,7 +64,11 @@ export function Navbar({ onNavigate }: NavbarProps) {
               onNavigate('top');
             }
           }}
-          className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-md"
+          className={`inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-md transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            hideMobileChrome
+              ? 'max-md:-translate-x-8 max-md:opacity-0 max-md:pointer-events-none'
+              : 'max-md:translate-x-0 max-md:opacity-100'
+          }`}
         >
           <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-white text-[#09090B] font-display text-xs font-extrabold tracking-tight transition-transform duration-150 group-hover:scale-105">
             AJ
@@ -86,8 +100,8 @@ export function Navbar({ onNavigate }: NavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Zone 3: Single Primary Action + Mobile Glassmorphic 3-Dot Trigger */}
+        <div className="flex items-center gap-2.5 shrink-0 pointer-events-auto">
           <a
             href="#contact"
             onClick={(e) => {
@@ -106,16 +120,16 @@ export function Navbar({ onNavigate }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/[0.12] bg-[#111114] text-zinc-200 hover:text-white hover:border-white/25 transition-colors cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/[0.18] bg-[#141418]/70 backdrop-blur-xl text-zinc-100 hover:text-white hover:border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_10px_24px_-8px_rgba(0,0,0,0.85)] transition-all cursor-pointer active:scale-95"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileOpen ? <X className="w-4 h-4" /> : <MoreVertical className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Dedicated Mobile Navigation Drawer */}
+      {/* Dedicated Mobile Frosted Glass Dropdown */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-white/[0.06] bg-[#0B0B0E]/95 backdrop-blur-lg px-5 py-4">
+        <div className="md:hidden mx-4 mb-2 rounded-2xl border border-white/[0.14] bg-[#111115]/86 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_24px_56px_-16px_rgba(0,0,0,0.92)] p-3 pointer-events-auto">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
             {navLinks.map((link) => (
               <a
@@ -128,19 +142,19 @@ export function Navbar({ onNavigate }: NavbarProps) {
                     onNavigate(link.href.replace('#', ''));
                   }
                 }}
-                className="flex items-center justify-between px-4 py-3 text-[15px] font-medium text-zinc-200 rounded-xl bg-[#141418] border border-white/[0.06] active:bg-white/10 min-h-[48px]"
+                className="flex items-center justify-between px-4 py-2.5 text-[14.5px] font-medium text-zinc-100 rounded-xl bg-white/[0.05] border border-white/[0.08] active:bg-white/12 min-h-[44px]"
               >
                 <span>{link.label}</span>
-                <ArrowUpRight className="w-4 h-4 text-zinc-500" aria-hidden="true" />
+                <ArrowUpRight className="w-4 h-4 text-zinc-400" aria-hidden="true" />
               </a>
             ))}
-            <div className="grid grid-cols-2 gap-2 pt-2">
+            <div className="grid grid-cols-2 gap-2 pt-1.5">
               <a
                 href={PROFILE.resumePdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileOpen(false)}
-                className="btn-outline-pill inline-flex items-center justify-center gap-1.5 px-4 py-3 text-sm font-medium min-h-[48px]"
+                className="btn-outline-pill inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium min-h-[44px]"
               >
                 <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Resume</span>
@@ -154,7 +168,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
                     onNavigate('contact');
                   }
                 }}
-                className="inline-flex items-center justify-center px-4 py-3 text-sm font-semibold min-h-[48px] rounded-full bg-white text-[#09090B] border border-white hover:bg-zinc-200 transition-colors"
+                className="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold min-h-[44px] rounded-full bg-white text-[#09090B] border border-white hover:bg-zinc-200 transition-colors"
               >
                 Contact Me
               </a>
@@ -163,10 +177,12 @@ export function Navbar({ onNavigate }: NavbarProps) {
         </div>
       )}
 
-      {/* Subtle Hairline Scroll Progress */}
+      {/* Subtle Hairline Scroll Progress (hidden on mobile when floating 3-dot mode is active) */}
       <div
         aria-hidden="true"
-        className="h-[1.5px] w-full bg-white/70 origin-left transition-transform duration-100 ease-out"
+        className={`h-[1.5px] w-full bg-white/70 origin-left transition-all duration-150 ease-out ${
+          hideMobileChrome ? 'max-md:opacity-0' : 'max-md:opacity-100'
+        }`}
         style={{ transform: `scaleX(${scrollProgress})` }}
       />
     </header>
